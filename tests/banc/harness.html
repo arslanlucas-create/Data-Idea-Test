@@ -8,7 +8,7 @@ body{margin:0;background:var(--color-bg);font:14px system-ui}#dash-root{padding:
 </style><script src="d3.min.js"></script></head><body><div id="dash-root"></div>
 <script>
 (async () => {
-  const files = ['valeurs','indices','series_fr','series_eu','series_us','series_autres','titres','actualites','idees','point_du_jour'];
+  const files = ['valeurs','indices','series_fr','series_eu','series_us','series_autres','titres','actualites','idees','point_du_jour','top10','top10_suivi'];
   const DATA = {};
   await Promise.all(files.map(async (f) => { DATA[f] = (await (await fetch(f + '.json')).json()).rows; }));
   const html = await (await fetch('page.html')).text();

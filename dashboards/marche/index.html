@@ -146,6 +146,23 @@
 .mx-hit{color:var(--color-warn);font-weight:500}
 .mx-pfform{display:grid;gap:10px}
 .mx td.mx-wrap{white-space:normal;min-width:12em;max-width:22em;color:var(--color-fg-muted)}
+.mx-t10{display:grid;gap:var(--cds-gap-md)}
+.mx-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px 20px}
+@media(max-width:900px){.mx-pick{grid-template-columns:minmax(0,1fr)}}
+.mx-pick-head{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:start}
+.mx-pick-id{display:flex;gap:12px;align-items:start;min-width:0}
+.mx-pick-rank{font-family:var(--font-anthropic-serif);font-size:32px;line-height:1;min-width:1.2em}
+.mx-pick-name{font-size:18px;font-weight:600}
+.mx-pick-id .mx-tag{margin-left:8px}
+.mx-pick-score{text-align:right;white-space:nowrap}
+.mx-pick-score b{font-family:var(--font-anthropic-serif);font-weight:400;font-size:30px;font-variant-numeric:tabular-nums}
+.mx-crit{display:grid;gap:5px;align-content:start}
+.mx-critrow{display:grid;grid-template-columns:minmax(8.5em,10em) minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-size:13px}
+.mx-critbar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--color-border-line) 60%,transparent);overflow:hidden}
+.mx-critbar i{display:block;height:100%;background:var(--color-fg);opacity:.75;border-radius:4px}
+.mx-pick-body{display:grid;gap:6px;font-size:14px;line-height:1.5}
+.mx-t10next{display:grid;gap:12px;margin-top:10px}
+.mx-t10next .mx-pdrow p{font-size:13px}
 .mx-lessons{display:grid;gap:var(--cds-gap-sm)}
 .mx-lesson{padding:0}
 .mx-lesson summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px var(--cds-pad-lg);cursor:pointer}
@@ -205,6 +222,7 @@
 <div class="mx-layout">
 <nav class="mx-nav" id="onglets" aria-label="Onglets">
   <button type="button" data-tab="apercu" aria-current="page">Vue d'ensemble</button>
+  <button type="button" data-tab="top10">Top 10 du jour</button>
   <button type="button" data-tab="fiche">Fiche valeur</button>
   <button type="button" data-tab="liste">Toutes les valeurs</button>
   <button type="button" data-tab="idees">Idées d'investissement</button>
@@ -253,6 +271,29 @@
     <div class="mx-sect" data-draw="heat" data-source="vue"></div>
     <p class="mx-muted" style="margin-top:8px">Vert : hausse, rouge : baisse ; plus la couleur est franche, plus le mouvement est fort. Cliquez une case pour ouvrir sa fiche.</p>
   </div>
+</section>
+
+<section id="top10" hidden>
+  <div class="mx-warn"><b>Ce n'est pas une recommandation personnalisée.</b> Le classement combine des chiffres (la tendance du cours) et des appréciations de Claude tirées de l'actualité : résultats, valorisation, stratégie, risques politiques et réglementaires. Il peut se tromper, d'où le suivi de ses résultats plus bas. N'achetez jamais une action sans comprendre pourquoi, et répartissez vos achats.</div>
+  <div class="mx-head"><h2>Top 10 du jour</h2>
+    <div class="mx-filters"><span class="mx-muted" data-draw="t10-date" data-source="top10"></span><label class="mx-check"><input type="checkbox" id="t10-pea"> Éligibles au PEA seulement</label></div>
+  </div>
+  <div class="mx-t10" data-draw="t10-list" data-source="top10 valeurs"></div>
+  <details class="mx-card" id="t10-suite"><summary><b>Juste derrière</b> <span class="mx-muted">les autres actions étudiées aujourd'hui</span></summary><div class="mx-t10next" data-draw="t10-next" data-source="top10"></div></details>
+  <div class="mx-card" id="t10-suivi">
+    <h2>Est-ce que ça marche ? Le suivi des sélections</h2>
+    <p class="mx-muted" style="margin:4px 0 10px;max-width:76ch">Chaque jour, les 10 actions retenues sont enregistrées avec leur cours. On compare ensuite leur évolution moyenne à celle de l'ETF Amundi MSCI World (le marché mondial) depuis le même jour. Calcul en devise de cotation, hors dividendes et hors frais.</p>
+    <div data-draw="t10-track" data-source="top10_suivi valeurs"></div>
+  </div>
+  <details class="mx-muted" id="t10-methode"><summary>Méthode détaillée</summary>
+    <ul style="margin-top:8px;max-width:76ch;display:grid;gap:6px">
+      <li>Présélection chiffrée chaque matin parmi toutes les actions suivies : 15 actions en tendance haussière (hausse sur 1 an, 3 mois et 1 mois, cours au-dessus de la moyenne 200 jours, volatilité contenue, au plus 3 par secteur) et 5 grandes valeurs tombées de plus de 25 % sous leur plus haut d'un an qui recommencent à monter.</li>
+      <li>Pour chacune, Claude recherche les derniers résultats, les objectifs de l'entreprise, l'actualité et les risques, puis note six critères sur 10.</li>
+      <li>Note sur 100 : croissance et résultats 25 %, tendance du cours 20 %, valorisation 15 %, actualité et catalyseurs 15 %, risques (dont politiques et réglementaires, 10 = risque faible) 15 %, stratégie et qualité 10 %.</li>
+      <li>Seule la tendance est calculée ; les autres notes sont des appréciations, sans accès aux comptes détaillés ni aux consensus d'analystes payants.</li>
+      <li>Les actions aux données suspectes sur les 30 derniers jours sont écartées.</li>
+    </ul>
+  </details>
 </section>
 
 <section id="fiche" hidden>
@@ -533,6 +574,7 @@
 <div class="mx-pdbody">
   <div class="mx-pd" data-draw="pd-marches" data-source="valeurs"></div>
   <div data-draw="pd-texte" data-source="point_du_jour" style="display:grid;gap:8px"></div>
+  <div><h3>Top 3 du jour</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-top" data-source="top10"></div></div>
   <div><h3>Plus fortes hausses</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-hausses" data-source="veille"></div></div>
   <div><h3>Plus fortes baisses</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-baisses" data-source="veille"></div></div>
   <div><h3>Mes alertes</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-alertes" data-source="valeurs"></div></div>
@@ -725,7 +767,7 @@ dash.calc('signaux', {
 });
 
 /* ---------- navigation ---------- */
-const TABS = ['apercu', 'fiche', 'liste', 'idees', 'portefeuille', 'actus', 'apprendre', 'claude'];
+const TABS = ['apercu', 'top10', 'fiche', 'liste', 'idees', 'portefeuille', 'actus', 'apprendre', 'claude'];
 const showTab = (id) => {
   if (!TABS.includes(id)) id = 'apercu';
   TABS.forEach((t) => document.querySelectorAll('#' + t).forEach((s) => { s.hidden = t !== id; }));
@@ -1265,6 +1307,79 @@ const movers = (sens) => (el) => {
 };
 dash.draw('pd-hausses', movers('hausse'));
 dash.draw('pd-baisses', movers('baisse'));
+
+/* ---------- Top 10 du jour ---------- */
+const CRIT = [['note_croissance', 'Croissance', 25], ['note_tendance', 'Tendance', 20], ['note_valorisation', 'Valorisation', 15], ['note_actualite', 'Actualité', 15], ['note_risque', 'Risques faibles', 15], ['note_strategie', 'Stratégie', 10]];
+const t10Rows = () => { const l = rows('top10'); if (!l) return null; let pea = false; document.querySelectorAll('#t10-pea').forEach((c) => { pea = c.checked; }); return [...l].sort((a, b) => a.rang - b.rang).filter((r) => !pea || r.pea); };
+const t10Mark = (e, field, sym) => { e.dataset.source = 'top10'; e.dataset.field = field; e.dataset.where = 'symbole=' + encodeURIComponent(sym); return e; };
+const srcLinks = (txt) => String(txt || '').split(' | ').map((p) => { const i = p.lastIndexOf(' — '); return i > 0 ? {t: p.slice(0, i), u: p.slice(i + 3).trim()} : null; }).filter((x) => x && /^https:\/\//.test(x.u));
+dash.draw('t10-date', (el) => {
+  const l = rows('top10');
+  if (!l || !l.length) { el.textContent = ''; return; }
+  const t = parseD(l[0].date); el.textContent = `Classement établi après la séance du ${t ? jour(t) : l[0].date} · ${l.length} actions étudiées`;
+});
+dash.draw('t10-list', (el) => {
+  const d = dash.data('top10');
+  if (d.status !== 'ok') { fail(el, d, 'Le classement'); return; }
+  const m = bySym(); const l = t10Rows().slice(0, 10);
+  if (!l.length) { el.replaceChildren(el$('p', 'mx-muted', 'Aucune action ne correspond.')); return; }
+  el.replaceChildren(...l.map((r, i) => {
+    const c = el$('article', 'mx-card mx-pick');
+    const head = el$('div', 'mx-pick-head');
+    const left = el$('div', 'mx-pick-id'); left.append(el$('span', 'mx-pick-rank', String(i + 1)));
+    const nm = el$('div'); const b = symButton('mx-linkbtn mx-pick-name', r.symbole, r.nom); nm.append(b);
+    const sub = el$('div', 'mx-muted', `${r.zone} · ${r.secteur}${r.liste === 'rebond' ? ' · rebond' : ''}`); if (r.pea) sub.append(el$('span', 'mx-tag pos', 'PEA')); nm.append(sub); left.append(nm);
+    const right = el$('div', 'mx-pick-score'); right.append(t10Mark(el$('b', null, f1.format(r.note_totale)), 'note_totale', r.symbole), el$('span', 'mx-muted', '/100'));
+    const v = m.get(r.symbole); if (v) { const ch = el$('div', 'mx-num mx-muted', '1 mois : '); ch.append(mark(el$('span', tone(v.perf_1m), sgn(v.perf_1m) + ' %'), 'valeurs', 'perf_1m', r.symbole)); right.append(ch); }
+    head.append(left, right);
+    const crit = el$('div', 'mx-crit');
+    CRIT.forEach(([k, lab, w]) => { const row = el$('div', 'mx-critrow'); row.append(el$('span', null, `${lab} · ${w} %`)); const bar = el$('div', 'mx-critbar'); const f = el$('i'); f.style.width = Math.max(0, Math.min(10, +r[k])) * 10 + '%'; bar.append(f); row.append(bar, t10Mark(el$('b', 'mx-num', f1.format(r[k])), k, r.symbole)); crit.append(row); });
+    const body = el$('div', 'mx-pick-body');
+    body.append(el$('p', null, r.these));
+    const cat = el$('p'); cat.append(el$('b', null, 'À venir : '), document.createTextNode(r.catalyseurs)); body.append(cat);
+    const ri = el$('p'); ri.append(el$('b', null, 'Risques : '), document.createTextNode(r.risques)); body.append(ri);
+    const links = srcLinks(r.sources); if (links.length) { const s = el$('p', 'mx-muted'); s.append('Sources : '); links.forEach((x, k) => { if (k) s.append(' · '); const a = el$('a', null, x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noopener'; s.append(a); }); body.append(s); }
+    c.append(head, crit, body); return c;
+  }));
+});
+dash.draw('t10-next', (el) => {
+  const l = (t10Rows() || []).slice(10);
+  if (!l.length) { el.replaceChildren(el$('p', 'mx-muted', 'Aucune autre action étudiée.')); return; }
+  el.replaceChildren(...l.map((r, i) => { const row = el$('div', 'mx-pdrow'); const b = symButton('mx-linkbtn', r.symbole, `${i + 11}. ${r.nom}${r.pea ? ' (PEA)' : ''}`); const s = el$('span', 'mx-num'); s.append(t10Mark(el$('b', null, f1.format(r.note_totale)), 'note_totale', r.symbole), document.createTextNode(' /100')); const p = el$('p', 'mx-muted', r.these); p.style.gridColumn = '1 / -1'; row.append(b, s, p); return row; }));
+});
+document.querySelectorAll('#t10-pea').forEach((c) => c.addEventListener('change', () => { dash.draw('t10-list'); dash.draw('t10-next'); }));
+dash.draw('t10-track', (el) => {
+  const d = dash.data('top10_suivi');
+  if (d.status !== 'ok') { fail(el, d, 'Le suivi'); return; }
+  const m = bySym();
+  const byDate = d3.groups(d.data, (r) => r.date).sort((a, b) => b[0].localeCompare(a[0]));
+  const last = (m.get('CW8.PA') || {}).date;
+  const lines = byDate.map(([date, l]) => {
+    const ps = l.map((r) => { const v = m.get(r.symbole); return v && r.cours ? (v.cours / r.cours - 1) * 100 : null; }).filter((x) => x != null);
+    const ref = m.get(l[0].ref_symbole || 'CW8.PA'); const rp = ref && l[0].ref_cours ? (ref.cours / l[0].ref_cours - 1) * 100 : null;
+    const avg = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
+    const best = l.map((r) => { const v = m.get(r.symbole); return v ? {n: r.nom, p: (v.cours / r.cours - 1) * 100} : null; }).filter(Boolean).sort((a, b) => b.p - a.p);
+    return {date, n: l.length, avg, rp, diff: avg != null && rp != null ? avg - rp : null, best: best[0], worst: best[best.length - 1]};
+  });
+  const done = lines.filter((x) => x.date < (last || '9999'));
+  const intro = el$('p');
+  if (!done.length) intro.textContent = 'Premier classement établi aujourd\'hui : la comparaison avec le marché commencera après la prochaine séance.';
+  else { const beat = done.filter((x) => x.diff > 0).length; const avgDiff = done.reduce((a, x) => a + (x.diff || 0), 0) / done.length; intro.append(document.createTextNode(`Sur ${done.length} classement${done.length > 1 ? 's' : ''}, la sélection a fait mieux que le marché mondial ${beat} fois ; écart moyen `), el$('b', tone(avgDiff), `${sgn(avgDiff)} point${Math.abs(avgDiff) >= 2 ? 's' : ''}`), document.createTextNode('. Il faut plusieurs mois de recul avant d\'en tirer une conclusion.')); }
+  const wrap = el$('div', 'mx-scroll'); const t = el$('table'); const th = el$('thead'); const hr = el$('tr');
+  ['Classement du', 'Actions', 'Sélection depuis', 'ETF Monde', 'Écart', 'Meilleure', 'Moins bonne'].forEach((h, i) => hr.append(el$('th', i >= 2 && i <= 4 ? 'n' : null, h))); th.append(hr);
+  const tb = el$('tbody'); done.forEach((x) => { const tr = el$('tr'); tr.style.cursor = 'default'; const tt = parseD(x.date);
+    tr.append(el$('td', null, tt ? jour(tt) : x.date), el$('td', 'n', String(x.n)), el$('td', 'n ' + tone(x.avg), x.avg == null ? '—' : sgn(x.avg, f2) + ' %'), el$('td', 'n ' + tone(x.rp), x.rp == null ? '—' : sgn(x.rp, f2) + ' %'), el$('td', 'n ' + tone(x.diff), x.diff == null ? '—' : sgn(x.diff, f2) + ' pt'),
+      el$('td', null, x.best ? `${x.best.n} (${sgn(x.best.p)} %)` : '—'), el$('td', null, x.worst ? `${x.worst.n} (${sgn(x.worst.p)} %)` : '—'));
+    tb.append(tr); });
+  t.append(th, tb); wrap.append(t); el.replaceChildren(...(done.length ? [intro, wrap] : [intro]));
+});
+dash.draw('pd-top', (el) => {
+  const l = rows('top10');
+  if (!l) { el.replaceChildren(); return; }
+  const top = [...l].sort((a, b) => a.rang - b.rang).slice(0, 3);
+  const more = el$('button', 'mx-linkbtn', 'Voir le Top 10'); more.type = 'button'; more.onclick = () => showTab('top10');
+  el.replaceChildren(...top.map((r) => { const row = el$('div', 'mx-pdrow'); const s = el$('span', 'mx-num'); s.append(t10Mark(el$('b', null, f0.format(r.note_totale)), 'note_totale', r.symbole), document.createTextNode('/100')); row.append(symButton('', r.symbole, `${r.rang}. ${r.nom}`), s); return row; }), more);
+});
 
 /* ---------- portefeuille fictif ---------- */
 const PFKEY = 'mx-portefeuille-v1';

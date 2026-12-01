@@ -11,9 +11,10 @@ async function session(name, ctxOpts, fn) {
   await page.goto(base); await page.waitForFunction(() => window.__ready, null, {timeout: 30000}); await page.waitForTimeout(400);
   await fn(page); await ctx.close();
 }
-const tabs = ['apercu', 'fiche', 'liste', 'idees', 'portefeuille', 'actus', 'apprendre', 'claude'];
+const tabs = ['apercu', 'top10', 'fiche', 'liste', 'idees', 'portefeuille', 'actus', 'apprendre', 'claude'];
 await session('desktop', {viewport: {width: 1360, height: 900}, deviceScaleFactor: 1}, async (page) => {
   for (const t of tabs) { await page.click(`#onglets button[data-tab="${t}"]`); await page.waitForTimeout(500); await page.screenshot({path: `${out}/d-${t}.png`, fullPage: true}); }
+  await page.click('#onglets button[data-tab="top10"]'); await page.check('#t10-pea'); await page.waitForTimeout(300); await page.screenshot({path: `${out}/d-top10-pea.png`, fullPage: true}); await page.uncheck('#t10-pea');
   // recherche
   await page.fill('#recherche', 'total'); await page.waitForTimeout(200); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
   await page.screenshot({path: `${out}/d-recherche-total.png`});
@@ -50,7 +51,7 @@ await session('desktop', {viewport: {width: 1360, height: 900}, deviceScaleFacto
   await page.screenshot({path: `${out}/d-apercu-1a-sbf.png`, fullPage: true});
 });
 await session('mobile', {...devices['iPhone 13']}, async (page) => {
-  for (const t of ['apercu', 'fiche', 'portefeuille', 'apprendre']) { await page.click(`#onglets button[data-tab="${t}"]`); await page.waitForTimeout(500); await page.screenshot({path: `${out}/m-${t}.png`, fullPage: true}); }
+  for (const t of ['apercu', 'top10', 'fiche', 'portefeuille', 'apprendre']) { await page.click(`#onglets button[data-tab="${t}"]`); await page.waitForTimeout(500); await page.screenshot({path: `${out}/m-${t}.png`, fullPage: true}); }
   const w = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]); errs.push(`[mobile] largeur page ${w[0]} / écran ${w[1]}`);
 });
 await browser.close();
