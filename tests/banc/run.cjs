@@ -15,9 +15,12 @@ const tabs = ['apercu', 'top10', 'fiche', 'liste', 'idees', 'portefeuille', 'act
 await session('desktop', {viewport: {width: 1360, height: 900}, deviceScaleFactor: 1}, async (page) => {
   for (const t of tabs) { await page.click(`#onglets button[data-tab="${t}"]`); await page.waitForTimeout(500); await page.screenshot({path: `${out}/d-${t}.png`, fullPage: true}); }
   await page.click('#onglets button[data-tab="top10"]'); await page.check('#t10-pea'); await page.waitForTimeout(300); await page.screenshot({path: `${out}/d-top10-pea.png`, fullPage: true}); await page.uncheck('#t10-pea');
+  await page.click('#onglets button[data-tab="fiche"]'); await page.waitForTimeout(400); await page.locator('#fiche-profil').screenshot({path: `${out}/d-profil.png`}); await page.locator('#fiche-comptes').screenshot({path: `${out}/d-comptes.png`});
   // recherche
   await page.fill('#recherche', 'total'); await page.waitForTimeout(200); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
-  await page.screenshot({path: `${out}/d-recherche-total.png`});
+  await page.screenshot({path: `${out}/d-recherche-total.png`}); await page.locator('#fiche-comptes').screenshot({path: `${out}/d-comptes-total.png`});
+  await page.fill('#recherche', 'cac 40'); await page.waitForTimeout(200); await page.keyboard.press('Enter'); await page.waitForTimeout(400); await page.locator('#fiche-profil').screenshot({path: `${out}/d-profil-indice.png`});
+  await page.fill('#recherche', 'total'); await page.waitForTimeout(200); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   // durées
   for (const r of ['max', '5a', '2a']) { await page.click(`#f-periodes button[data-r="${r}"]`); await page.waitForTimeout(300); await page.locator('#fiche-graphique').screenshot({path: `${out}/d-fiche-${r}.png`}); }
   // mesure

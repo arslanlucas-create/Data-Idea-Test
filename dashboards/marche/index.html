@@ -163,6 +163,12 @@
 .mx-pick-body{display:grid;gap:6px;font-size:14px;line-height:1.5}
 .mx-t10next{display:grid;gap:12px;margin-top:10px}
 .mx-t10next .mx-pdrow p{font-size:13px}
+.mx-prof-desc{font-size:15px;line-height:1.6;margin-bottom:10px!important}
+.mx-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0 0 10px;font-size:14px}
+.mx-facts dt{color:var(--color-fg-muted)}
+.mx-facts dd{margin:0}
+.mx-fin{position:relative;min-height:240px}
+.mx-finsum{font-size:14px;margin-top:6px!important}
 .mx-lessons{display:grid;gap:var(--cds-gap-sm)}
 .mx-lesson{padding:0}
 .mx-lesson summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px var(--cds-pad-lg);cursor:pointer}
@@ -298,6 +304,10 @@
 
 <section id="fiche" hidden>
   <div class="mx-card" data-draw="f-head" data-source="valeurs"></div>
+  <div class="mx-two">
+    <div class="mx-card" id="fiche-profil"><h2 style="margin-bottom:8px">Profil</h2><div data-draw="f-profil" data-source="profils"></div></div>
+    <div class="mx-card" id="fiche-comptes"><h2 style="margin-bottom:8px">Chiffre d'affaires et résultats</h2><div class="mx-fin" data-draw="f-fin" data-source="finances"></div></div>
+  </div>
   <div class="mx-warnbox" data-draw="f-anom" data-source="valeurs"></div>
   <div class="mx-tiles" data-draw="f-tiles" data-source="valeurs"></div>
   <div class="mx-card" id="fiche-graphique">
@@ -1191,6 +1201,68 @@ dash.draw('f-news', (el) => {
   el.replaceChildren(...(out.length ? out : [el$('p', 'mx-muted', 'Pas d\'actualité récente trouvée pour cette valeur.')]));
 });
 
+/* ---------- profil et comptes de l'entreprise ---------- */
+const DEVS = {EUR: '€', USD: '$', GBP: '£', CHF: 'CHF', DKK: 'DKK', JPY: '¥', HKD: 'HK$', KRW: '₩', INR: '₹', NOK: 'NOK', CNY: '¥', CAD: 'CA$', SEK: 'SEK'};
+const money = (m, dev) => { if (m == null || !Number.isFinite(+m)) return '—'; const a = Math.abs(m); const s = DEVS[dev] || dev || ''; return a >= 1000 ? `${(m < 0 ? '−' : '')}${new Intl.NumberFormat('fr-FR', {maximumFractionDigits: a >= 100000 ? 0 : 1}).format(a / 1000)} Md ${s}` : `${(m < 0 ? '−' : '')}${f0.format(a)} M ${s}`; };
+dash.draw('f-profil', (el) => {
+  const d = dash.data('profils');
+  if (d.status !== 'ok') { fail(el, d, 'Le profil'); return; }
+  const p = d.data.find((x) => x.symbole === curSym());
+  if (!p) { el.replaceChildren(el$('p', 'mx-muted', 'Pas encore de profil pour cette valeur. Demandez à Claude de l\'ajouter.')); return; }
+  const out = [el$('p', 'mx-prof-desc', p.description)];
+  const facts = [['Création', p.creation], ['Siège', p.siege], ['Activité', p.activite], ['Effectifs', p.effectifs ? f0.format(p.effectifs) + (p.effectifs_annee ? ` (${p.effectifs_annee})` : '') : '']].filter(([, v]) => v);
+  if (facts.length) { const dl = el$('dl', 'mx-facts'); facts.forEach(([k, v]) => { const dd = el$('dd', null, v); dd.dataset.source = 'profils'; dd.dataset.where = 'symbole=' + encodeURIComponent(p.symbole); dl.append(el$('dt', null, k), dd); }); out.push(dl); }
+  const src = el$('p', 'mx-muted');
+  if (p.wikipedia && /^https:\/\//.test(p.wikipedia)) { src.append('Résumé : '); const a = el$('a', null, 'article Wikipédia'); a.href = p.wikipedia; a.target = '_blank'; a.rel = 'noopener'; src.append(a, ' (licence CC BY-SA), faits : Wikidata.'); }
+  else src.append(p.source === 'Rédaction' ? 'Description rédigée par Claude.' : '');
+  if (p.site && /^https:\/\//.test(p.site)) { const a = el$('a', null, 'Site officiel'); a.href = p.site; a.target = '_blank'; a.rel = 'noopener'; src.append(' ', a); }
+  out.push(src); el.replaceChildren(...out);
+});
+dash.draw('f-fin', (el) => {
+  const d = dash.data('finances');
+  if (d.status !== 'ok') { fail(el, d, 'Les comptes'); return; }
+  const r = bySym().get(curSym());
+  if (r && !isAction(r)) { el.replaceChildren(el$('p', 'mx-muted', 'Pas de comptes de résultats pour un indice, un ETF, une matière première ou une devise.')); return; }
+  const l = d.data.filter((x) => x.symbole === curSym() && x.chiffre_affaires != null).sort((a, b) => a.annee - b.annee).slice(-10);
+  if (l.length < 2) { el.replaceChildren(el$('p', 'mx-muted', 'Historique du chiffre d\'affaires non disponible dans Wikidata pour cette entreprise. Consultez son rapport annuel (site officiel, rubrique Investisseurs).')); return; }
+  el.replaceChildren();
+  const dev = l[0].devise;
+  const W = el.clientWidth, H = 240, m = {l: 8, r: 8, t: 24, b: 26};
+  const x0 = d3.scaleBand().domain(l.map((x) => x.annee)).range([m.l, W - m.r]).paddingInner(0.25).paddingOuter(0.1);
+  const x1 = d3.scaleBand().domain(['ca', 'rn']).range([0, x0.bandwidth()]).padding(0.08);
+  const lo = Math.min(0, d3.min(l, (x) => x.resultat_net ?? 0)), hi = d3.max(l, (x) => x.chiffre_affaires);
+  const y = d3.scaleLinear().domain([lo, hi * 1.12]).range([H - m.b, m.t]);
+  const s = d3.select(el).append('svg').attr('height', H).attr('role', 'img').attr('aria-label', `Chiffre d'affaires et résultat net de ${l[0].annee} à ${l[l.length - 1].annee}`);
+  s.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const tip = d3.select(el).append('div').attr('class', 'mx-tip').style('display', 'none');
+  const g = s.selectAll('g.yr').data(l).join('g').attr('class', 'yr').attr('transform', (x) => `translate(${x0(x.annee)},0)`);
+  const bar = (key, col) => g.filter((x) => x[key === 'ca' ? 'chiffre_affaires' : 'resultat_net'] != null).append('rect')
+    .attr('x', x1(key)).attr('width', x1.bandwidth())
+    .attr('y', (x) => { const v = key === 'ca' ? x.chiffre_affaires : x.resultat_net; return y(Math.max(0, v)); })
+    .attr('height', (x) => { const v = key === 'ca' ? x.chiffre_affaires : x.resultat_net; return Math.abs(y(v) - y(0)); })
+    .attr('rx', 2).style('fill', col);
+  bar('ca', dash.colors[0]); bar('rn', dash.colors[1 % dash.colors.length]);
+  g.filter((x) => x.resultat_net != null && x.resultat_net < 0).selectAll('rect').filter((_, i) => i === 1).style('fill', 'var(--color-bad)');
+  if (W > 420) g.append('text').attr('x', x1('ca') + x1.bandwidth() / 2).attr('y', (x) => y(x.chiffre_affaires) - 5).attr('text-anchor', 'middle').style('font-size', '11px').text((x) => money(x.chiffre_affaires, '').replace(/ $/, ''));
+  g.append('text').attr('class', 'm').attr('x', x0.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text((x) => W < 420 ? `'${String(x.annee).slice(2)}` : x.annee);
+  g.append('rect').attr('x', 0).attr('y', m.t).attr('width', x0.bandwidth()).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointerenter', (e, x) => { tip.style('display', null).style('left', Math.min(x0(x.annee), W - 220) + 'px').style('top', '0px');
+      tip.selectAll('div').data([String(x.annee), `Chiffre d'affaires : ${money(x.chiffre_affaires, dev)}`, `Résultat opérationnel : ${money(x.resultat_operationnel, dev)}`, `Résultat net : ${money(x.resultat_net, dev)}`]).join('div').text((t) => t); })
+    .on('pointerleave', () => tip.style('display', 'none'));
+  const a = l[0], b = l[l.length - 1], n = b.annee - a.annee;
+  const cagr = n > 0 && a.chiffre_affaires > 0 ? (Math.pow(b.chiffre_affaires / a.chiffre_affaires, 1 / n) - 1) * 100 : null;
+  const marge = b.resultat_net != null && b.chiffre_affaires ? b.resultat_net / b.chiffre_affaires * 100 : null;
+  const leg = el$('div', 'mx-legend'); const i1 = el$('i'); i1.style.background = dash.colors[0]; const i2 = el$('i'); i2.style.background = dash.colors[1 % dash.colors.length];
+  const s1 = el$('span'); s1.append(i1, `Chiffre d'affaires (${DEVS[dev] || dev})`); const s2 = el$('span'); s2.append(i2, 'Résultat net'); leg.append(s1, s2);
+  const sum = el$('p', 'mx-finsum');
+  const caB = el$('b', null, money(b.chiffre_affaires, dev)); caB.dataset.source = 'finances'; caB.dataset.field = 'chiffre_affaires'; caB.dataset.where = `symbole=${encodeURIComponent(b.symbole)}&annee=${b.annee}`;
+  sum.append(`En ${b.annee}, chiffre d'affaires de `, caB);
+  if (cagr != null) sum.append(`, soit ${sgn(cagr)} % par an en moyenne depuis ${a.annee}`);
+  if (marge != null) sum.append(`. Il garde ${f1.format(marge)} % de ses ventes en bénéfice net`);
+  sum.append('.');
+  el.append(leg, sum, el$('p', 'mx-muted', `Source : Wikidata (saisie collaborative). Les dernières années peuvent manquer ou différer des comptes officiels : vérifiez dans le rapport annuel.${b.annee < new Date().getUTCFullYear() - 1 ? ` Dernière année disponible : ${b.annee}.` : ''}`));
+});
+
 /* ---------- toutes les valeurs ---------- */
 dash.draw('l-secteurs', (sel) => {
   const l = rows('valeurs') || []; const cur = sel.value;
@@ -1621,7 +1693,11 @@ const contexte = () => {
   L.push('\nACTUALITÉS RÉCENTES :'); A.forEach((n) => L.push(`- ${n.date} — ${n.titre}. ${n.resume} Influence : ${n.influence}`));
   L.push('\nIDÉES GÉNÉRALES PUBLIÉES SUR LA PAGE :'); I.forEach((i) => L.push(`- [${i.profil}] ${i.idee} : ${i.pourquoi} Risques : ${i.risques}`));
   const f = V.find((v) => v.symbole === curSym());
-  if (f) L.push(`\nFICHE ACTUELLEMENT OUVERTE PAR L'UTILISATEUR : ${f.nom} (${f.symbole}).`);
+  if (f) {
+    L.push(`\nFICHE ACTUELLEMENT OUVERTE PAR L'UTILISATEUR : ${f.nom} (${f.symbole}).`);
+    const pr = (rows('profils') || []).find((x) => x.symbole === f.symbole); if (pr) L.push(`Profil : ${pr.description} Création : ${pr.creation || 'n.d.'} ; siège : ${pr.siege || 'n.d.'} ; effectifs : ${pr.effectifs || 'n.d.'}.`);
+    const fin = (rows('finances') || []).filter((x) => x.symbole === f.symbole); if (fin.length) L.push('Comptes (millions, ' + fin[0].devise + ', source Wikidata) : ' + fin.map((x) => `${x.annee} CA ${x.chiffre_affaires ?? 'n.d.'} / résultat net ${x.resultat_net ?? 'n.d.'}`).join(' ; '));
+  }
   return L.join('\n');
 };
 const CONSIGNE = "Tu es l'assistant intégré à un tableau de bord boursier en français. L'utilisateur est un particulier qui apprend l'analyse financière. Réponds en français, de façon claire et pédagogique, en expliquant les termes techniques. Écris en texte simple : pas de titres, pas de gras ni de markdown ; des tirets pour les listes si besoin. Appuie-toi d'abord sur les données ci-dessous et cite les chiffres exacts ; dis clairement quand une information n'y figure pas (tu n'as pas accès à internet). Ne donne pas de conseil d'investissement personnalisé et ne promets aucun gain : présente les arguments, les risques et ce qu'il faudrait vérifier. Sois concis (moins de 250 mots sauf si on te demande plus).";
