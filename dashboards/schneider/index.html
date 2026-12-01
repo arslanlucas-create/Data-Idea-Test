@@ -1,0 +1,465 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.su{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:grid;gap:var(--cds-gap-xl)}
+.su h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,4.5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.su h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.su p{margin:0}
+.su-lede{font-size:17px;max-width:68ch;margin-top:var(--cds-gap-sm)!important;color:var(--color-fg)}
+.su-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.su-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:var(--cds-gap-md)}
+.su-tile,.su-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.su-tile .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.su-tile .v{font-family:var(--font-anthropic-serif);font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.su-tile .s{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.su-two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--cds-gap-lg)}
+@media(max-width:760px){.su-two{grid-template-columns:minmax(0,1fr)}}
+.su-fig{position:relative;min-height:170px}
+.su-fig2{position:relative;min-height:220px}
+.su svg{display:block;width:100%;overflow:visible}
+.su svg text{font-size:12px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:4px}
+.su svg text.m{fill:var(--cds-text-secondary)}
+.su-verdict{border-left:3px solid var(--color-ok);padding-left:var(--cds-pad-md)}
+.su-verdict h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px}
+.su-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:var(--cds-gap-lg)}
+.su ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.su li{line-height:1.45}
+.su-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:var(--cds-gap-md)}
+.su label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.su input{font:16px var(--font-anthropic-sans);padding:8px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);width:100%}
+.su-scen{display:grid;gap:var(--cds-gap-md);margin-top:var(--cds-gap-lg)}
+.su-row{display:grid;grid-template-columns:8.5em minmax(0,1fr) max-content;gap:var(--cds-gap-sm);align-items:center}
+.su-bar{position:relative;height:26px;background:color-mix(in srgb,var(--color-border-line) 45%,transparent);border-radius:4px}
+.su-bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.su-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--color-fg)}
+.su-num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.su-good{color:var(--color-ok)}.su-bad{color:var(--color-bad)}
+.su-scroll{overflow-x:auto}
+.su table{border-collapse:collapse;width:100%;font-size:14px}
+.su th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 8px;border-bottom:1px solid var(--color-border-line)}
+.su td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.su td.n,.su th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.su-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--cds-gap-sm)}
+.su-seg{display:flex;flex-wrap:wrap;gap:4px}
+.su-seg button{font:13px var(--font-anthropic-sans);min-height:34px;padding:4px 12px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);cursor:pointer}
+.su-seg button:hover{background:var(--color-bg)}
+.su-seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.su-fig3{position:relative;min-height:340px}
+.su-sum{display:flex;flex-wrap:wrap;gap:4px 20px;margin:2px 0 8px;font-size:14px}
+.su-sum b{font-variant-numeric:tabular-nums}
+.mx-measure{position:absolute;z-index:3;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:5px 9px;font-size:12px;display:grid;gap:2px;width:max-content;max-width:min(260px,calc(100% - 70px));box-sizing:border-box}
+.mx-mh{color:var(--cds-text-secondary);font-size:11px;overflow-wrap:anywhere}
+.mx-mbig{font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.mx-mbig small{font-size:12px;font-weight:400;color:var(--cds-text-secondary)}
+.mx-mrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mx-mrow span{min-width:0;overflow-wrap:anywhere}
+.mx-mrow b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.su-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:12px;white-space:nowrap}
+</style>
+
+<div class="su" lang="fr" data-read>
+<header id="titre">
+  <h1>Schneider Electric : faut-il placer 10 000 € maintenant&nbsp;?</h1>
+  <p class="su-lede">L'action cote <b data-draw="cours-txt" data-source="reperes" data-field="valeur" data-where="code=cours">—</b>&nbsp;€, soit <b data-draw="recul-txt" data-source="ecarts" data-field="recul_haut" data-row="0">—</b>&nbsp;% sous son plus haut sur un an, alors que l'objectif moyen des analystes est <b data-draw="pot-txt" data-source="ecarts" data-field="potentiel_objectif" data-row="0">—</b>&nbsp;% plus haut. L'entreprise va bien, c'est le rachat de PTC qui a fait chuter le titre.</p>
+  <p class="su-muted" style="margin-top:6px">Relevé du 1er décembre 2026. Ceci n'est pas un conseil en investissement personnalisé.</p>
+</header>
+
+<section class="su-tiles" id="chiffres">
+  <div class="su-tile"><div class="k">Cours</div><div class="v"><span data-draw="t-cours" data-source="reperes" data-field="valeur" data-where="code=cours">—</span>&nbsp;€</div><div class="s">1er déc. 2026, en séance</div></div>
+  <div class="su-tile"><div class="k">Écart au plus haut 1 an</div><div class="v su-bad"><span data-draw="t-recul" data-source="ecarts" data-field="recul_haut" data-row="0">—</span>&nbsp;%</div><div class="s">plus haut 52 sem. : <span data-draw="t-haut" data-source="reperes" data-field="valeur" data-where="code=haut52">—</span>&nbsp;€</div></div>
+  <div class="su-tile"><div class="k">Potentiel vs objectif moyen</div><div class="v su-good">+<span data-draw="t-pot" data-source="ecarts" data-field="potentiel_objectif" data-row="0">—</span>&nbsp;%</div><div class="s">23 analystes, objectif <span data-draw="t-obj" data-source="reperes" data-field="valeur" data-where="code=objectif">—</span>&nbsp;€</div></div>
+  <div class="su-tile"><div class="k">PER estimé 2026</div><div class="v"><span data-draw="t-per" data-source="fondamentaux" data-field="valeur" data-where="code=per26">—</span>&nbsp;x</div><div class="s">contre environ 28 en septembre</div></div>
+  <div class="su-tile"><div class="k">Rendement du dividende 2026e</div><div class="v"><span data-draw="t-rdt" data-source="ecarts" data-field="rendement_div" data-row="0">—</span>&nbsp;%</div><div class="s">dividende attendu <span data-draw="t-div" data-source="fondamentaux" data-field="valeur" data-where="code=div26">—</span>&nbsp;€</div></div>
+</section>
+
+<section class="su-card" id="historique">
+  <div class="su-head"><h2>Historique complet du cours</h2>
+    <div class="su-seg" role="group" aria-label="Période affichée" id="hist-periodes">
+      <button type="button" data-p="1m" aria-pressed="false">1 mois</button>
+      <button type="button" data-p="6m" aria-pressed="false">6 mois</button>
+      <button type="button" data-p="1a" aria-pressed="false">1 an</button>
+      <button type="button" data-p="5a" aria-pressed="false">5 ans</button>
+      <button type="button" data-p="10a" aria-pressed="false">10 ans</button>
+      <button type="button" data-p="max" aria-pressed="true">Depuis 2000</button>
+    </div>
+  </div>
+  <div class="su-fig3" data-draw="hist" data-source="historique"></div>
+  <p class="su-muted">Clôtures quotidiennes de Yahoo Finance, ajustées des divisions d'actions. Échelle logarithmique sur 10 ans et plus, pour comparer les variations en pourcentage. Survolez la courbe pour lire un cours ; cliquez et faites glisser pour mesurer la hausse ou la baisse sur une période (un simple clic efface).</p>
+</section>
+
+<section class="su-two">
+  <div class="su-card" id="fourchette">
+    <h2>Le cours est en bas de sa fourchette annuelle, loin des objectifs</h2>
+    <div class="su-fig" data-draw="range" data-source="reperes"></div>
+    <p class="su-muted">Bande : plus bas et plus haut sur 52 semaines. Au-dessus : objectifs de cours des analystes.</p>
+  </div>
+  <div class="su-card" id="chute">
+    <h2>La chute a suivi l'annonce du rachat de PTC</h2>
+    <div class="su-fig2" data-draw="path" data-source="historique"></div>
+    <p class="su-muted">Clôtures quotidiennes depuis le 1er août 2026.</p>
+  </div>
+</section>
+
+<section class="su-verdict" id="avis">
+  <h2>Mon avis : oui pour acheter, mais en trois fois et dans un PEA</h2>
+  <p style="max-width:72ch">Le titre a perdu plus d'un quart de sa valeur depuis août sans que l'activité ne faiblisse : ventes record au troisième trimestre et objectifs annuels relevés. Le marché sanctionne un rachat cher et financé par la dette, pas le métier. C'est plutôt un point d'entrée intéressant sur 5 ans ou plus. Mais le titre reste sous toutes ses moyennes mobiles : personne ne sait où s'arrête la baisse. Mettre les 10 000 € d'un coup revient à parier sur le point bas ; les étaler limite le regret dans les deux sens.</p>
+</section>
+
+<section class="su-cols" id="arguments">
+  <div class="su-card"><h2>Ce qui plaide pour</h2><ul>
+    <li>Croissance organique de <b data-draw="f-croiss" data-source="fondamentaux" data-field="valeur" data-where="code=croiss_t3">—</b>&nbsp;% au T3, portée par les data centers (commandes en hausse à trois chiffres).</li>
+    <li>Valorisation redescendue : PER d'environ <b data-draw="f-per" data-source="fondamentaux" data-field="valeur" data-where="code=per26">—</b> contre 28 en septembre.</li>
+    <li>Consensus toujours à l'achat ; même JPMorgan, plus prudent, vise <b data-draw="f-jpm" data-source="reperes" data-field="valeur" data-where="code=jpm">—</b>&nbsp;€.</li>
+    <li>Dividende en hausse régulière, éligible au PEA.</li>
+  </ul></div>
+  <div class="su-card"><h2>Ce qui doit vous retenir</h2><ul>
+    <li>PTC coûte <b data-draw="f-ptc" data-source="fondamentaux" data-field="valeur" data-where="code=ptc">—</b>&nbsp;Md$, payés cher et en grande partie à crédit ; clôture pas avant le T3 2027.</li>
+    <li>Tendance baissière : sous les moyennes à 20, 50 et 200 jours.</li>
+    <li>Le titre dépend du cycle d'investissement dans l'IA ; si la « bulle IA » se dégonfle, les data centers ralentiront.</li>
+    <li>10 000 € sur une seule action, c'est concentré : à faire seulement si c'est une partie de votre épargne, pas tout.</li>
+  </ul></div>
+</section>
+
+<section class="su-card" id="simulation">
+  <h2>Simulez votre achat</h2>
+  <p class="su-muted" style="margin-bottom:var(--cds-gap-md)">Les prix de sortie sont des hypothèses, à changer librement. Dividendes bruts, avant impôts.</p>
+  <form class="su-form" id="sim-form">
+    <label>Montant à investir (€)<input id="in-montant" type="number" min="0" step="100" value="10000"></label>
+    <label>Prix d'achat moyen (€)<input id="in-prix" type="number" min="1" step="0.1" value="227.6"></label>
+    <label>Nombre de tranches<input id="in-tranches" type="number" min="1" max="6" step="1" value="3"></label>
+    <label>Frais par ordre (€)<input id="in-frais" type="number" min="0" step="0.5" value="2"></label>
+    <label>Durée de détention (ans)<input id="in-ans" type="number" min="0" max="20" step="1" value="5"></label>
+    <label>Dividende moyen par an (€)<input id="in-div" type="number" min="0" step="0.1" value="5"></label>
+    <label>Prix de sortie pessimiste (€)<input id="in-pess" type="number" min="0" step="1" value="180"></label>
+    <label>Prix de sortie central (€)<input id="in-cent" type="number" min="0" step="1" value="300"></label>
+    <label>Prix de sortie optimiste (€)<input id="in-opti" type="number" min="0" step="1" value="380"></label>
+  </form>
+  <p style="margin-top:var(--cds-gap-lg)" data-draw="sim-resume">—</p>
+  <div class="su-scen" data-draw="sim-bars"></div>
+  <h2 style="margin-top:var(--cds-gap-xl)">Calendrier d'achat proposé</h2>
+  <div class="su-scroll"><table><thead><tr><th>Tranche</th><th>Quand</th><th class="n">Montant</th><th class="n">Actions au prix moyen</th></tr></thead><tbody data-draw="plan"></tbody></table></div>
+  <p class="su-muted" style="margin-top:6px">Résultats annuels attendus fin février 2027 (date à confirmer) : une tranche juste après permet de voir les premières indications sur le financement de PTC.</p>
+</section>
+
+<section class="su-two">
+  <div class="su-card" id="marches">
+    <h2>Tendance des marchés en novembre</h2>
+    <div class="su-scroll"><table data-source="marches" data-row-key="indice"><thead><tr><th data-field="indice">Indice</th><th class="n" data-field="niveau">Clôture 30 nov.</th><th class="n" data-field="var_nov">Novembre</th></tr></thead><tbody data-draw="t-marches"></tbody></table></div>
+    <p class="su-muted" style="margin-top:6px">Mois nerveux : craintes de bulle IA et de taux plus élevés. Paris a mieux résisté que Francfort.</p>
+  </div>
+  <div class="su-card" id="fonda">
+    <h2>Fondamentaux et événements</h2>
+    <div class="su-scroll"><table data-source="fondamentaux" data-row-key="code"><thead><tr><th data-field="indicateur">Indicateur</th><th class="n" data-field="valeur">Valeur</th><th data-field="unite">Unité</th><th data-field="periode">Période</th></tr></thead><tbody data-draw="t-fonda"></tbody></table></div>
+  </div>
+</section>
+
+<details class="su-muted" id="notes"><summary>Faut-il suivre les tendances boursières au quotidien ?</summary>
+  <p style="margin-top:8px;max-width:72ch">Pour un placement de 5 ans ou plus, peu. Les variations d'un jour ou d'une semaine ne disent rien de la valeur dans cinq ans. Ce qui compte : les résultats trimestriels, l'avancement du rachat de PTC, l'endettement, et votre prix moyen d'achat. Regarder le cours tous les jours pousse surtout à vendre au mauvais moment.</p>
+</details>
+</div>
+
+<script>
+{
+const nf = (d) => new Intl.NumberFormat('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const f0 = nf(0), f1 = nf(1), f2 = nf(2);
+const fmt = (v) => Number.isInteger(v) ? f0.format(v) : Number.isInteger(v * 10) ? f1.format(v) : f2.format(v);
+const val = (rows, code) => { const r = rows.find((x) => x.code === code); return r ? +r.valeur : NaN; };
+
+dash.calc('ecarts', {
+  title: 'Écarts au cours actuel',
+  description: 'Recul depuis le plus haut sur 52 semaines, potentiel jusqu\'à l\'objectif moyen et rendement du dividende 2026 estimé, en %.',
+  inputs: ['reperes', 'fondamentaux'],
+  fn: (reperes, fondamentaux) => {
+    const g = (rows, c) => { const r = rows.find((x) => x.code === c); return r ? +r.valeur : NaN; };
+    const cours = g(reperes, 'cours');
+    const r1 = (x) => Math.round(x * 10) / 10;
+    return [{
+      recul_haut: r1((cours / g(reperes, 'haut52') - 1) * 100),
+      potentiel_objectif: r1((g(reperes, 'objectif') / cours - 1) * 100),
+      rendement_div: r1(g(fondamentaux, 'div26') / cours * 100)
+    }];
+  }
+});
+
+const text = (name, src, pick) => dash.draw(name, (el) => {
+  const d = dash.data(src);
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+  const v = pick(d.data);
+  el.textContent = Number.isFinite(v) ? v : '—';
+});
+const rep = (code) => (rows) => fmt(val(rows, code));
+const fon = (code) => (rows) => fmt(val(rows, code));
+const ec = (k, abs) => (rows) => f1.format(abs ? Math.abs(rows[0][k]) : rows[0][k]);
+[['cours-txt', 'reperes', rep('cours')], ['t-cours', 'reperes', rep('cours')], ['t-haut', 'reperes', rep('haut52')], ['t-obj', 'reperes', rep('objectif')], ['f-jpm', 'reperes', rep('jpm')],
+ ['t-per', 'fondamentaux', fon('per26')], ['f-per', 'fondamentaux', fon('per26')], ['t-div', 'fondamentaux', fon('div26')], ['f-croiss', 'fondamentaux', fon('croiss_t3')], ['f-ptc', 'fondamentaux', fon('ptc')],
+ ['recul-txt', 'ecarts', ec('recul_haut', true)], ['t-recul', 'ecarts', ec('recul_haut')], ['pot-txt', 'ecarts', ec('potentiel_objectif')], ['t-pot', 'ecarts', ec('potentiel_objectif')], ['t-rdt', 'ecarts', ec('rendement_div')]
+].forEach(([n, s, p]) => text(n, s, (rows) => p(rows)));
+
+const svgNS = 'http://www.w3.org/2000/svg';
+
+dash.draw('range', (el) => {
+  const d = dash.data('reperes');
+  if (d.status !== 'ok') { el.replaceChildren(); el.textContent = d.status === 'error' ? 'Les repères de cours n\'ont pas pu être chargés.' : '—'; return; }
+  el.childNodes.forEach((n) => { if (n.nodeType === 3) n.remove(); });
+  const rows = d.data, W = el.clientWidth, H = 170, L = 8, R = 8;
+  const v = (c) => val(rows, c);
+  const x = d3.scaleLinear().domain([190, 340]).range([L, W - R]);
+  const s = d3.select(el).selectAll('svg').data([0]).join('svg').attr('height', H).attr('role', 'img')
+    .attr('aria-label', `Cours ${fmt(v('cours'))} € dans une fourchette annuelle de ${fmt(v('bas52'))} à ${fmt(v('haut52'))} €, objectifs ${fmt(v('jpm'))} et ${fmt(v('objectif'))} €`);
+  s.selectAll('*').remove();
+  const by = 86;
+  s.append('rect').attr('x', x(v('bas52'))).attr('width', x(v('haut52')) - x(v('bas52'))).attr('y', by).attr('height', 18).attr('rx', 3).style('fill', 'var(--cds-chart-muted)').style('opacity', .55);
+  s.append('rect').attr('x', x(v('cours'))).attr('width', x(v('objectif')) - x(v('cours'))).attr('y', by + 7).attr('height', 4).style('fill', 'var(--color-ok)').style('opacity', .8);
+  const tick = (c, y1, y2, col, w) => s.append('line').attr('x1', x(v(c))).attr('x2', x(v(c))).attr('y1', y1).attr('y2', y2).style('stroke', col).style('stroke-width', w);
+  tick('objectif', 30, by + 18, 'var(--color-ok)', 2);
+  tick('jpm', 58, by + 18, 'var(--color-ok)', 1.5);
+  s.append('circle').attr('cx', x(v('cours'))).attr('cy', by + 9).attr('r', 9).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 3);
+  const lab = (t, xx, y, anchor, cls) => s.append('text').attr('x', xx).attr('y', y).attr('text-anchor', anchor).attr('class', cls || '').text(t);
+  lab(`Objectif moyen ${fmt(v('objectif'))} €`, x(v('objectif')), 22, 'end');
+  lab(`JPMorgan ${fmt(v('jpm'))} €`, x(v('jpm')) - 6, 54, 'end', 'm');
+  const ct = lab(`Aujourd'hui ${fmt(v('cours'))} €`, x(v('cours')), 66, 'start'); ct.style('font-weight', 600);
+  lab(`Plus bas 1 an ${fmt(v('bas52'))} €`, x(v('bas52')), by + 40, 'start', 'm');
+  lab(`Plus haut ${fmt(v('haut52'))} €`, x(v('haut52')), by + 40, 'end', 'm');
+  const ax = d3.axisBottom(x).ticks(W < 520 ? 4 : 7).tickSize(4).tickFormat((t) => t + ' €');
+  const g = s.append('g').attr('transform', `translate(0,${H - 22})`).call(ax);
+  g.select('.domain').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('line').style('stroke', 'var(--cds-chart-axis)');
+  g.selectAll('text').attr('class', 'm').style('font-size', '12px');
+});
+
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const parseD = d3.utcParse('%Y-%m-%d');
+const jour = (t) => `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+const tickLab = (t, long) => long ? String(t.getUTCFullYear()) : (t.getUTCMonth() === 0 ? `${MOIS[0]} ${t.getUTCFullYear()}` : MOIS[t.getUTCMonth()]);
+const histRows = () => { const d = dash.data('historique'); return d.status === 'ok' ? d.data.map((r) => ({t: parseD(r.date), c: +r.cours})).filter((p) => p.t && p.c > 0) : null; };
+const axisStyle = (g) => { g.select('.domain').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); g.selectAll('text').attr('class', 'm').style('font-size', '12px'); };
+const failMsg = (el, d, what) => { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} n'a pas pu être chargé.` : '—'; };
+
+dash.draw('path', (el) => {
+  const d = dash.data('historique');
+  const all = histRows();
+  if (!all) { failMsg(el, d, 'L\'historique'); return; }
+  el.textContent = '';
+  const pts = all.filter((p) => p.t >= Date.UTC(2026, 7, 1));
+  if (!pts.length) return;
+  const W = el.clientWidth, H = 220, m = {l: 44, r: 14, t: 26, b: 26};
+  const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p.t)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(pts, (p) => p.c)).nice().range([H - m.b, m.t]);
+  const s = d3.select(el).append('svg').attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Cours quotidien depuis août 2026, en forte baisse après l\'annonce du rachat de PTC le 5 octobre');
+  s.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat((t) => t + ' €')).call(axisStyle).call((g) => g.select('.domain').remove());
+  s.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.utcMonth.every(1)).tickSize(0).tickPadding(8).tickFormat((t) => tickLab(t))).call(axisStyle);
+  const ev = x(Date.UTC(2026, 9, 5));
+  s.append('line').attr('x1', ev).attr('x2', ev).attr('y1', m.t - 8).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+  s.append('text').attr('x', ev + 5).attr('y', m.t - 10).text('5 oct. : rachat de PTC');
+  s.append('path').datum(pts).attr('d', d3.line().x((p) => x(p.t)).y((p) => y(p.c))).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
+  const avant = pts.filter((p) => p.t < Date.UTC(2026, 9, 5)).pop(), last = pts[pts.length - 1];
+  [[avant, -10, 'end', 'veille : '], [last, 20, 'end', '']].forEach(([p, dy, a, pre]) => {
+    if (!p) return;
+    s.append('circle').attr('cx', x(p.t)).attr('cy', y(p.c)).attr('r', 4).style('fill', dash.colors[0]);
+    s.append('text').attr('x', x(p.t) - 6).attr('y', y(p.c) + dy).attr('text-anchor', a).text(pre + f2.format(p.c) + ' €');
+  });
+});
+
+const sgn = (v, f) => v == null || !Number.isFinite(+v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + (f || f1).format(Math.abs(v));
+const tone = (v) => v > 0 ? 'su-good' : v < 0 ? 'su-bad' : '';
+const fpx = (v) => f2.format(v);
+/* ---------- mesure d'une période par cliquer-glisser ---------- */
+const attachMeasure = (el, s, o) => {
+  const main = o.list.find((q) => q.main) || o.list[0];
+  if (!main || main.pts.length < 2) return {down() {}, move() { return false; }, up() {}};
+  const bis = d3.bisector((p) => p.t).center;
+  const idx = (mx) => Math.max(0, Math.min(main.pts.length - 1, bis(main.pts, o.x.invert(mx))));
+  const band = s.append('rect').attr('y', o.m.t).attr('height', o.H - o.m.t - o.m.b).style('display', 'none').style('pointer-events', 'none').style('opacity', .14);
+  const e1 = s.append('line').attr('y1', o.m.t).attr('y2', o.H - o.m.b).style('display', 'none').style('stroke', 'var(--color-fg)').style('stroke-dasharray', '2 3');
+  const e2 = s.append('line').attr('y1', o.m.t).attr('y2', o.H - o.m.b).style('display', 'none').style('stroke', 'var(--color-fg)').style('stroke-dasharray', '2 3');
+  const trend = s.append('line').style('display', 'none').style('stroke-width', 2.5).style('stroke-linecap', 'round').style('pointer-events', 'none');
+  const d0 = s.append('circle').attr('r', 5).style('display', 'none').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  const d1 = s.append('circle').attr('r', 5).style('display', 'none').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  const box = d3.select(el).append('div').attr('class', 'mx-measure').style('display', 'none');
+  const court = (t) => `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]}${o.longDates ? ' ' + t.getUTCFullYear() : ''}`;
+  const near = (pts, t) => pts[Math.max(0, Math.min(pts.length - 1, bis(pts, t)))];
+  const show = (on) => [band, e1, e2, trend, d0, d1, box].forEach((n) => n.style('display', on ? null : 'none'));
+  let a = null, dragging = false, moved = false;
+  const render = (i, j) => {
+    const lo = Math.min(i, j), hi = Math.max(i, j); if (hi === lo) return;
+    const p0 = main.pts[lo], p1 = main.pts[hi], slice = main.pts.slice(lo, hi + 1);
+    const chg = (p1.c / p0.c - 1) * 100, col = chg >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+    const X0 = o.x(p0.t), X1 = o.x(p1.t);
+    show(true);
+    band.attr('x', X0).attr('width', Math.max(1, X1 - X0)).style('fill', col);
+    e1.attr('x1', X0).attr('x2', X0); e2.attr('x1', X1).attr('x2', X1);
+    trend.attr('x1', X0).attr('y1', o.y(p0.c)).attr('x2', X1).attr('y2', o.y(p1.c)).style('stroke', col);
+    d0.attr('cx', X0).attr('cy', o.y(p0.c)).style('fill', col); d1.attr('cx', X1).attr('cy', o.y(p1.c)).style('fill', col);
+    const days = Math.round((p1.t - p0.t) / 864e5);
+    box.selectAll('*').remove();
+    box.append('div').attr('class', 'mx-mh').text(`${court(p0.t)} → ${court(p1.t)} · ${hi - lo} séance${hi - lo > 1 ? 's' : ''}`);
+    const big = box.append('div').attr('class', 'mx-mbig');
+    big.append('span').attr('class', tone(chg)).text(sgn(chg) + ' %');
+    if (o.mode === 'multi') {
+      big.append('small').text(main.n);
+      const all = o.list.map((q) => { const a0 = near(q.pts, p0.t), a1 = near(q.pts, p1.t); return {n: q.n, v: (a1.c / a0.c - 1) * 100}; }).sort((u, w) => w.v - u.v);
+      const row = (lab, r) => { const d = box.append('div').attr('class', 'mx-mrow'); d.append('span').text(`${lab} : ${r.n}`); d.append('b').attr('class', tone(r.v)).text(sgn(r.v) + ' %'); };
+      if (all.length > 1) { row('Meilleur', all[0]); row('Pire', all[all.length - 1]); }
+    } else {
+      big.append('small').text(`${sgn(p1.c - p0.c, f2)} ${o.unit || ''}`);
+      if (o.ref && o.ref.pts.length > 1) {
+        const r0 = near(o.ref.pts, p0.t), r1 = near(o.ref.pts, p1.t), rv = (r1.c / r0.c - 1) * 100;
+        const d = box.append('div').attr('class', 'mx-mrow'); d.append('span').text(o.ref.n); d.append('b').attr('class', tone(rv)).text(sgn(rv) + ' %');
+      } else if (days >= 365) {
+        const d = box.append('div').attr('class', 'mx-mrow'); d.append('span').text('Par an'); const v = (Math.pow(p1.c / p0.c, 365 / days) - 1) * 100; d.append('b').attr('class', tone(v)).text(sgn(v) + ' %');
+      }
+    }
+    box.style('left', (o.m.l + 6) + 'px').style('top', (o.m.t + 4) + 'px');
+  };
+  const clear = () => show(false);
+  return {
+    down(e) { const [mx] = d3.pointer(e, s.node()); a = idx(mx); dragging = true; moved = false; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} },
+    move(e) { if (!dragging) return false; const [mx] = d3.pointer(e, s.node()); const b = idx(mx); if (b !== a) moved = true; if (moved) render(a, b); return moved; },
+    up() { if (dragging && !moved) clear(); dragging = false; }
+  };
+};
+
+dash.draw('hist', (el) => {
+  const d = dash.data('historique');
+  const all = histRows();
+  if (!all) { failMsg(el, d, 'L\'historique'); return; }
+  el.textContent = '';
+  if (!all.length) return;
+  let per = 'max';
+  document.querySelectorAll('#hist-periodes button[aria-pressed=true]').forEach((b) => { per = b.dataset.p; });
+  const end = all[all.length - 1].t;
+  const back = {'1m': [0, 1], '6m': [0, 6], '1a': [1, 0], '5a': [5, 0], '10a': [10, 0]}[per];
+  const start = back ? Date.UTC(end.getUTCFullYear() - back[0], end.getUTCMonth() - back[1], end.getUTCDate()) : -Infinity;
+  const pts = all.filter((p) => +p.t >= start);
+  const log = per === 'max' || per === '10a';
+  const first = pts[0], last = pts[pts.length - 1];
+  const hi = pts.reduce((a, b) => (b.c > a.c ? b : a)), lo = pts.reduce((a, b) => (b.c < a.c ? b : a));
+  const chg = (last.c / first.c - 1) * 100;
+  const years = (last.t - first.t) / (365.25 * 864e5);
+  const sum = document.createElement('div'); sum.className = 'su-sum';
+  const item = (label, value, cls) => { const sp = document.createElement('span'); sp.append(label + ' '); const b = document.createElement('b'); b.textContent = value; if (cls) b.className = cls; sp.append(b); sum.append(sp); };
+  item(`Du ${jour(first.t)} au ${jour(last.t)} :`, `${f2.format(first.c)} € → ${f2.format(last.c)} €`);
+  item('Variation', `${chg >= 0 ? '+' : '−'}${f1.format(Math.abs(chg))} %`, chg >= 0 ? 'su-good' : 'su-bad');
+  if (years >= 2) { const cagr = (Math.pow(last.c / first.c, 1 / years) - 1) * 100; item('Par an en moyenne', `${cagr >= 0 ? '+' : '−'}${f1.format(Math.abs(cagr))} %`); }
+  item('Plus haut', `${f2.format(hi.c)} € (${jour(hi.t)})`);
+  item('Plus bas', `${f2.format(lo.c)} € (${jour(lo.t)})`);
+  const box = document.createElement('div'); box.style.position = 'relative';
+  el.append(sum, box);
+  const W = el.clientWidth, H = 290, m = {l: 50, r: 16, t: 14, b: 26};
+  const x = d3.scaleUtc().domain([first.t, last.t]).range([m.l, W - m.r]);
+  const ext = d3.extent(pts, (p) => p.c);
+  const y = (log ? d3.scaleLog() : d3.scaleLinear()).domain(log ? [ext[0] * 0.92, ext[1] * 1.05] : [ext[0] * 0.97, ext[1] * 1.02]).range([H - m.b, m.t]);
+  if (!log) y.nice();
+  const s = d3.select(box).append('svg').attr('height', H).attr('role', 'img')
+    .attr('aria-label', `Cours de Schneider Electric du ${jour(first.t)} au ${jour(last.t)}, de ${f2.format(first.c)} à ${f2.format(last.c)} euros`);
+  const yt = log ? [10, 20, 30, 50, 75, 100, 150, 200, 300, 400].filter((v) => v >= y.domain()[0] && v <= y.domain()[1]) : y.ticks(5);
+  s.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(yt).tickSize(-(W - m.l - m.r)).tickFormat((t) => f0.format(t) + ' €')).call(axisStyle).call((g) => g.select('.domain').remove());
+  const longSpan = years > 1.5;
+  const xt = longSpan ? x.ticks(Math.max(2, Math.floor((W - m.l) / 70))) : x.ticks(Math.max(2, Math.floor((W - m.l) / 80)));
+  s.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(xt).tickSize(0).tickPadding(8).tickFormat((t) => longSpan ? String(t.getUTCFullYear()) : (pts.length < 40 ? `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]}` : tickLab(t)))).call(axisStyle);
+  const step = Math.max(1, Math.floor(pts.length / (W * 1.5)));
+  const drawn = pts.filter((p, i) => i % step === 0 || i === pts.length - 1);
+  const gid = 'su-grad';
+  const defs = s.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  defs.append('stop').attr('offset', '0%').style('stop-color', dash.colors[0]).style('stop-opacity', .22);
+  defs.append('stop').attr('offset', '100%').style('stop-color', dash.colors[0]).style('stop-opacity', 0);
+  s.append('path').datum(drawn).attr('d', d3.area().x((p) => x(p.t)).y0(H - m.b).y1((p) => y(p.c))).style('fill', `url(#${gid})`);
+  s.append('path').datum(drawn).attr('d', d3.line().x((p) => x(p.t)).y((p) => y(p.c))).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 1.6);
+  if (Date.UTC(2026, 9, 5) >= +first.t) { const ev = x(Date.UTC(2026, 9, 5)); s.append('line').attr('x1', ev).attr('x2', ev).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3'); }
+  s.append('circle').attr('cx', x(hi.t)).attr('cy', y(hi.c)).attr('r', 3.5).style('fill', 'var(--color-fg)');
+  s.append('circle').attr('cx', x(last.t)).attr('cy', y(last.c)).attr('r', 4.5).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  const hx = x(hi.t), anchor = hx > W - 120 ? 'end' : hx < m.l + 60 ? 'start' : 'middle';
+  s.append('text').attr('x', anchor === 'end' ? hx - 6 : hx).attr('y', y(hi.c) - 8).attr('text-anchor', anchor).text(`plus haut ${f0.format(hi.c)} €`);
+  const cross = s.append('g').style('display', 'none');
+  cross.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+  const dot = cross.append('circle').attr('r', 4).style('fill', dash.colors[0]);
+  const tip = d3.select(box).append('div').attr('class', 'su-tip').style('display', 'none');
+  const bis = d3.bisector((p) => p.t).center;
+  const meas = attachMeasure(box, s, {x, y, m, W, H, mode: 'single', unit: '€', longDates: years > 0.8, list: [{n: 'Schneider Electric', main: true, pts}]});
+  s.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent').style('cursor', 'crosshair').style('touch-action', 'pan-y')
+    .on('pointerdown', (e) => meas.down(e)).on('pointerup pointercancel', (e) => meas.up(e))
+    .on('pointermove', (e) => {
+      if (meas.move(e)) { cross.style('display', 'none'); tip.style('display', 'none'); return; }
+      const [mx] = d3.pointer(e); const p = pts[bis(pts, x.invert(mx))]; if (!p) return;
+      cross.style('display', null); cross.select('line').attr('x1', x(p.t)).attr('x2', x(p.t)); dot.attr('cx', x(p.t)).attr('cy', y(p.c));
+      const vs = (last.c / p.c - 1) * 100;
+      tip.style('display', null).style('left', Math.min(Math.max(x(p.t) - 80, 0), W - 190) + 'px').style('top', Math.max(y(p.c) - 54, 0) + 'px')
+        .text(`${jour(p.t)} · ${f2.format(p.c)} € · aujourd'hui ${vs >= 0 ? '+' : '−'}${f0.format(Math.abs(vs))} %`);
+    })
+    .on('pointerleave', () => { cross.style('display', 'none'); tip.style('display', 'none'); });
+});
+document.querySelectorAll('#hist-periodes button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#hist-periodes button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  dash.draw('hist');
+}));
+
+const num = (id, def) => { const e = document.getElementById(id); const v = e ? parseFloat(e.value) : NaN; return Number.isFinite(v) ? v : def; };
+const sim = () => {
+  const montant = num('in-montant', 10000), prix = Math.max(num('in-prix', 227.6), 0.01), tr = Math.max(1, Math.round(num('in-tranches', 3)));
+  const frais = num('in-frais', 2), ans = num('in-ans', 5), div = num('in-div', 5);
+  const n = Math.max(0, Math.floor((montant - frais * tr) / prix));
+  const investi = n * prix + frais * tr;
+  const sc = [['Pessimiste', num('in-pess', 180)], ['Central', num('in-cent', 300)], ['Optimiste', num('in-opti', 380)]]
+    .map(([k, p]) => { const valeur = n * p + n * div * ans - frais; return {k, p, valeur, gain: valeur - investi}; });
+  return {montant, prix, tr, frais, ans, div, n, investi, sc};
+};
+const eur = (v) => f0.format(Math.round(v)) + ' €';
+
+dash.draw('sim-resume', (el) => {
+  const r = sim();
+  el.textContent = `${r.n} actions à ${f2.format(r.prix)} € en moyenne, soit ${eur(r.investi)} frais compris (${eur(r.montant - r.investi)} restent en liquide). Après ${r.ans} ans, avec ${f2.format(r.div)} € de dividende par action et par an :`;
+});
+dash.draw('sim-bars', (el) => {
+  const r = sim();
+  const max = Math.max(r.investi, ...r.sc.map((s) => s.valeur)) * 1.05 || 1;
+  el.replaceChildren(...r.sc.map((s) => {
+    const row = document.createElement('div'); row.className = 'su-row';
+    const a = document.createElement('div'); a.innerHTML = '<b></b><div class="su-muted"></div>';
+    a.firstChild.textContent = s.k; a.lastChild.textContent = `sortie à ${f0.format(s.p)} €`;
+    const bar = document.createElement('div'); bar.className = 'su-bar';
+    const fill = document.createElement('i'); fill.style.width = (s.valeur / max * 100) + '%'; fill.style.background = s.gain >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'; fill.style.opacity = '.75';
+    const mark = document.createElement('b'); mark.style.left = (r.investi / max * 100) + '%'; mark.title = 'Montant investi';
+    bar.append(fill, mark);
+    const v = document.createElement('div'); v.className = 'su-num';
+    const pct = r.investi ? s.gain / r.investi * 100 : 0;
+    v.innerHTML = '<b></b><div></div>'; v.firstChild.textContent = eur(s.valeur);
+    v.lastChild.textContent = (s.gain >= 0 ? '+' : '−') + eur(Math.abs(s.gain)) + ' (' + (pct >= 0 ? '+' : '−') + f0.format(Math.abs(pct)) + ' %)';
+    v.lastChild.className = s.gain >= 0 ? 'su-good' : 'su-bad';
+    row.append(a, bar, v); return row;
+  }));
+});
+dash.draw('plan', (tb) => {
+  const r = sim();
+  const quand = ['Décembre 2026', 'Janvier 2027', 'Début mars 2027, après les résultats annuels', 'Avril 2027', 'Mai 2027', 'Juin 2027'];
+  const part = r.montant / r.tr;
+  tb.replaceChildren(...Array.from({length: r.tr}, (_, i) => {
+    const tr = document.createElement('tr');
+    [`${i + 1} sur ${r.tr}`, quand[i] || '—', eur(part), f1.format((part - r.frais) / r.prix)].forEach((t, j) => { const td = document.createElement('td'); td.textContent = t; if (j > 1) td.className = 'n'; tr.append(td); });
+    return tr;
+  }));
+});
+let prixInit = false;
+dash.onData(() => {
+  const d = dash.data('reperes');
+  const e = document.getElementById('in-prix');
+  if (!prixInit && e && d.status === 'ok') { const c = val(d.data, 'cours'); if (Number.isFinite(c)) { e.value = c; prixInit = true; } }
+});
+document.querySelectorAll('#sim-form input').forEach((inp) => inp.addEventListener('input', () => { dash.draw('sim-resume'); dash.draw('sim-bars'); dash.draw('plan'); }));
+document.querySelectorAll('#sim-form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+
+const table = (name, src, cols) => dash.draw(name, (tb) => {
+  const d = dash.data(src);
+  if (d.status !== 'ok') { tb.replaceChildren(); if (d.status === 'error') { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols.length; td.textContent = 'Ces données n\'ont pas pu être chargées.'; tr.append(td); tb.append(tr); } return; }
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr');
+    if (r.code) tr.dataset.key = encodeURIComponent(r.code);
+    cols.forEach(([f, cls, fm]) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = fm(r[f], r); tr.append(td); });
+    return tr;
+  }));
+});
+table('t-marches', 'marches', [['indice', '', (v) => v], ['niveau', 'n', (v) => v == null ? '—' : fmt(+v)],
+  ['var_nov', 'n', (v) => (v >= 0 ? '+' : '') + f2.format(v) + ' %']]);
+table('t-fonda', 'fondamentaux', [['indicateur', '', (v) => v], ['valeur', 'n', (v) => fmt(+v)], ['unite', '', (v) => v], ['periode', 'su-muted', (v) => v]]);
+}
+</script>

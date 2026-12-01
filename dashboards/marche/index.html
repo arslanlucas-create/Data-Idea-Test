@@ -1,0 +1,1561 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.mx [hidden]{display:none!important}
+.mx{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:grid;gap:var(--cds-gap-lg)}
+.mx h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.mx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.mx h3{font-size:15px;font-weight:var(--cds-font-weight-medium);margin:0}
+.mx p{margin:0}
+.mx-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.mx-bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--cds-gap-md);align-items:end}
+@media(max-width:760px){.mx-bar{grid-template-columns:minmax(0,1fr)}}
+.mx-search{position:relative}
+.mx-search input{width:100%;font:16px var(--font-anthropic-sans);padding:12px 14px 12px 40px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);color:var(--color-fg)}
+.mx-search input:focus{outline:2px solid var(--color-fg);outline-offset:1px}
+.mx-search::before{content:"";position:absolute;left:15px;top:50%;width:13px;height:13px;margin-top:-9px;border:2px solid var(--color-fg-muted);border-radius:50%}
+.mx-search::after{content:"";position:absolute;left:28px;top:50%;width:7px;height:2px;margin-top:4px;background:var(--color-fg-muted);transform:rotate(45deg)}
+.mx-results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:12px;padding:6px;max-height:360px;overflow:auto}
+.mx-results button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:8px 10px;border-radius:8px;cursor:pointer}
+.mx-results button:hover,.mx-results button:focus-visible,.mx-results button.on{background:var(--color-bg)}
+.mx-results small{color:var(--color-fg-muted);font-size:12px}
+.mx-layout{display:grid;grid-template-columns:190px minmax(0,1fr) 300px;gap:var(--cds-gap-lg);align-items:start}
+@media(max-width:1180px){.mx-layout{grid-template-columns:180px minmax(0,1fr)}.mx-side{grid-column:1/-1;order:-1;position:static!important}}
+@media(max-width:760px){.mx-layout{grid-template-columns:minmax(0,1fr)}.mx-nav{flex-direction:row!important;overflow-x:auto;position:static!important}.mx-nav button{white-space:nowrap!important;flex:none}}
+.mx-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:12px}
+.mx-nav button{all:unset;box-sizing:border-box;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:15px;min-height:42px;display:flex;align-items:center}
+.mx-nav button:hover{background:var(--color-panel)}
+.mx-nav button:focus-visible{outline:2px solid var(--color-fg)}
+.mx-nav button[aria-current=page]{background:var(--color-fg);color:var(--color-bg)}
+.mx-main{display:grid;gap:var(--cds-gap-lg);min-width:0}
+.mx-main>section{display:grid;gap:var(--cds-gap-lg);min-width:0}
+.mx-side{position:sticky;top:12px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:14px;min-width:0}
+.mx-pdd summary{list-style:none;display:flex;justify-content:space-between;align-items:start;gap:8px}
+.mx-pdd summary::-webkit-details-marker{display:none}
+.mx-pdbody{display:grid;gap:14px;margin-top:14px}
+.mx-pdd-ico{display:none}
+@media(max-width:1180px){.mx-pdd summary{cursor:pointer}.mx-pdd-ico{display:block;width:10px;height:10px;margin-top:10px;border-right:2px solid var(--color-fg-muted);border-bottom:2px solid var(--color-fg-muted);transform:rotate(45deg)}.mx-pdd[open] .mx-pdd-ico{transform:rotate(-135deg)}}
+.mx-side h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:24px}
+.mx-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.mx-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--cds-gap-sm);margin-bottom:var(--cds-gap-sm)}
+.mx-seg{display:flex;flex-wrap:wrap;gap:4px}
+.mx-seg button{font:13px var(--font-anthropic-sans);min-height:34px;padding:4px 12px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);cursor:pointer}
+.mx-seg button:hover{background:var(--color-panel)}
+.mx-seg button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.mx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:var(--cds-gap-sm)}
+.mx-tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:10px 12px;min-width:0;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mx-tile:hover{border-color:var(--color-fg-muted)}
+.mx-tile .k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.mx-tile .v{font-family:var(--font-anthropic-serif);font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx-tile .s{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx-up{color:var(--color-ok)}.mx-down{color:var(--color-bad)}
+.mx-two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--cds-gap-lg)}
+@media(max-width:900px){.mx-two{grid-template-columns:minmax(0,1fr)}}
+.mx-fig{position:relative;min-height:300px}
+.mx svg{display:block;width:100%;overflow:visible}
+.mx svg text{font-size:12px;fill:var(--color-fg);paint-order:stroke;stroke:var(--color-panel);stroke-width:4px}
+.mx svg text.m{fill:var(--cds-text-secondary)}
+.mx-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:12px;white-space:nowrap;z-index:2}
+.mx-measure{position:absolute;z-index:3;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:5px 9px;font-size:12px;display:grid;gap:2px;width:max-content;max-width:min(260px,calc(100% - 70px));box-sizing:border-box}
+.mx-mh{color:var(--cds-text-secondary);font-size:11px;overflow-wrap:anywhere}
+.mx-mbig{font-size:16px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.mx-mbig small{font-size:12px;font-weight:400;color:var(--cds-text-secondary)}
+.mx-mrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mx-mrow span{min-width:0;overflow-wrap:anywhere}
+.mx-mrow b{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.mx-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px}
+.mx-legend span{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.mx-legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.mx-bars{display:grid;gap:6px}
+.mx-brow{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 4.8em;gap:8px;align-items:center;font-size:14px}
+.mx-btrack{position:relative;height:18px}
+.mx-btrack::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--cds-chart-axis)}
+.mx-btrack i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.mx-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx-sect{display:grid;gap:var(--cds-gap-md)}
+.mx-sect h3{font-size:13px;color:var(--color-fg-muted);margin:0 0 4px}
+.mx-heatgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.2em,1fr));gap:4px}
+.mx-heat{all:unset;box-sizing:border-box;border-radius:6px;padding:6px 8px;min-height:52px;display:flex;flex-direction:column;justify-content:space-between;font-size:13px;line-height:1.25;cursor:pointer;border:1px solid transparent}
+.mx-heat:focus-visible{outline:2px solid var(--color-fg)}
+.mx-heat b{font-variant-numeric:tabular-nums;font-size:15px}
+.mx-scroll{overflow-x:auto}
+.mx table{border-collapse:collapse;width:100%;font-size:14px}
+.mx th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.mx th button{all:unset;cursor:pointer}
+.mx th button:focus-visible{outline:2px solid var(--color-fg)}
+.mx td{padding:7px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.mx td.n,.mx th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mx tbody tr{cursor:pointer}
+.mx tbody tr:hover td{background:var(--color-bg)}
+.mx-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mx-chip{all:unset;box-sizing:border-box;display:inline-flex;gap:6px;align-items:baseline;padding:4px 10px;border:1px solid var(--color-border-line);border-radius:999px;font-size:13px;cursor:pointer;min-height:30px}
+.mx-chip:hover{border-color:var(--color-fg-muted)}
+.mx-chip:focus-visible{outline:2px solid var(--color-fg)}
+.mx-chip b{font-variant-numeric:tabular-nums;font-weight:500}
+.mx-list{display:grid;gap:var(--cds-gap-md)}
+.mx-news{display:grid;gap:8px;padding-bottom:var(--cds-gap-md);border-bottom:1px solid var(--color-border-line)}
+.mx-news:last-child{border-bottom:0}
+.mx-news .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--color-fg-muted)}
+.mx-tag{font-size:12px;padding:1px 8px;border-radius:999px;background:var(--color-bg);border:1px solid var(--color-border-line)}
+.mx-tag.pos{color:var(--color-ok)}.mx-tag.neg{color:var(--color-bad)}
+.mx-impact{background:var(--color-bg);border-left:3px solid var(--color-fg-muted);padding:8px 12px;border-radius:0 6px 6px 0;font-size:14px}
+.mx a{color:inherit}
+.mx-ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:var(--cds-gap-md)}
+.mx-idea{display:grid;gap:8px;align-content:start}
+.mx-idea .pf{font-size:12px;color:var(--color-fg-muted)}
+.mx-idea h3{font-family:var(--font-anthropic-serif);font-weight:400;font-size:21px;line-height:1.2}
+.mx-idea dl{margin:0;display:grid;gap:6px;font-size:14px}
+.mx-idea dt{font-weight:var(--cds-font-weight-medium);font-size:13px}
+.mx-idea dd{margin:0}
+.mx-sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:var(--cds-gap-md)}
+.mx-sig ol{margin:6px 0 0;padding-left:1.2em;display:grid;gap:4px;font-size:14px}
+.mx-sig li button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--color-border-line);text-underline-offset:3px}
+.mx-pd{display:grid;gap:4px}
+.mx-pdrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px}
+.mx-pdrow button{all:unset;cursor:pointer;overflow-wrap:anywhere}
+.mx-pdrow button:hover{text-decoration:underline}
+.mx-side p{font-size:14px;line-height:1.5}
+.mx-side ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:14px}
+.mx-fhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--cds-gap-md)}
+.mx-fhead .px{font-family:var(--font-anthropic-serif);font-size:40px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx-read{font-size:15px;line-height:1.55;max-width:72ch;display:grid;gap:6px}
+.mx-warnbox{font-size:14px;background:color-mix(in srgb,var(--color-warn) 12%,var(--color-panel));border:1px solid var(--color-warn);border-radius:var(--cds-radius);padding:10px 14px}
+.mx-warnbox:empty{display:none}
+.mx-ctrls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:8px}
+.mx-check{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.mx-cmp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;min-width:220px}
+.mx-search-sm{flex:0 1 240px}
+.mx-search-sm input{padding:8px 12px 8px 34px;font-size:15px}
+.mx-search-sm::before{left:12px;width:10px;height:10px;margin-top:-7px}
+.mx-search-sm::after{left:22px;width:6px;margin-top:3px}
+.mx-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px}
+.mx-form label,.mx-pfform label{display:grid;gap:4px;font-size:12px;color:var(--color-fg-muted)}
+.mx-form input,.mx-alform input,.mx-pfform label input,.mx-pfform textarea{font:16px var(--font-anthropic-sans);padding:7px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);width:100%;box-sizing:border-box}
+.mx-srow{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.mx-sbar{position:relative;height:22px;background:color-mix(in srgb,var(--color-border-line) 45%,transparent);border-radius:4px}
+.mx-sbar i{position:absolute;inset:0 auto 0 0;border-radius:4px;opacity:.75}
+.mx-sbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--color-fg)}
+.mx-alform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mx-alform input{flex:1 1 7em;min-width:7em}
+.mx-alform .mx-btn{white-space:nowrap}
+.mx-btn{font:15px var(--font-anthropic-sans);min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--color-fg);background:var(--color-fg);color:var(--color-bg);cursor:pointer}
+.mx-btn-ghost{background:transparent;color:var(--color-fg)}
+.mx-linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--color-border-line)}
+.mx-linkbtn:focus-visible{outline:2px solid var(--color-fg)}
+.mx-hit{color:var(--color-warn);font-weight:500}
+.mx-pfform{display:grid;gap:10px}
+.mx td.mx-wrap{white-space:normal;min-width:12em;max-width:22em;color:var(--color-fg-muted)}
+.mx-lessons{display:grid;gap:var(--cds-gap-sm)}
+.mx-lesson{padding:0}
+.mx-lesson summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px var(--cds-pad-lg);cursor:pointer}
+.mx-lesson summary::-webkit-details-marker{display:none}
+.mx-lnum{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--color-bg);border:1px solid var(--color-border-line);font-variant-numeric:tabular-nums}
+.mx-ltitle{font-size:16px;font-weight:500;display:grid;gap:2px}
+.mx-ltitle small{font-size:12px;font-weight:400;color:var(--color-fg-muted)}
+.mx-lbadge{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border-line);color:var(--color-fg-muted);white-space:nowrap}
+.mx-lbadge.done{color:var(--color-fg)}
+.mx-lbadge.full{color:var(--color-ok);border-color:var(--color-ok)}
+.mx-lbody{padding:0 var(--cds-pad-lg) var(--cds-pad-lg);display:grid;gap:10px;font-size:15px;line-height:1.6;max-width:78ch}
+.mx-lbody ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.mx-practice{display:grid;gap:6px;background:var(--color-bg);border-radius:10px;padding:10px 12px}
+.mx-quiz{display:grid;gap:14px;border-top:1px solid var(--color-border-line);padding-top:12px}
+.mx-q{display:grid;gap:6px}
+.mx-qt{font-weight:500}
+.mx-opts{display:flex;flex-wrap:wrap;gap:6px}
+.mx-opts button{font:14px var(--font-anthropic-sans);min-height:38px;padding:6px 14px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);cursor:pointer;text-align:left}
+.mx-opts button:hover:not([disabled]){border-color:var(--color-fg-muted)}
+.mx-opts button[disabled]{cursor:default;opacity:.7}
+.mx-opts button.ok{opacity:1;border-color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 14%,var(--color-panel))}
+.mx-opts button.ko{opacity:1;border-color:var(--color-bad);background:color-mix(in srgb,var(--color-bad) 12%,var(--color-panel))}
+.mx-expl{font-size:14px;color:var(--color-fg-muted)}
+.mx-progress{display:grid;gap:8px}
+.mx-pbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.mx-pbar i{height:10px;border-radius:5px;background:var(--color-border-line)}
+.mx-pbar i.part{background:color-mix(in srgb,var(--color-ok) 35%,var(--color-border-line))}
+.mx-pbar i.done{background:color-mix(in srgb,var(--color-ok) 65%,var(--color-border-line))}
+.mx-pbar i.full{background:var(--color-ok)}
+.mx-log{display:grid;gap:10px;max-height:min(60vh,560px);overflow-y:auto;padding:4px 2px 8px;margin:12px 0}
+.mx-msg{white-space:pre-wrap;line-height:1.55;font-size:15px;padding:10px 14px;border-radius:14px;max-width:min(680px,92%);overflow-wrap:anywhere}
+.mx-msg.me{justify-self:end;background:var(--color-fg);color:var(--color-bg);border-bottom-right-radius:4px}
+.mx-msg.ai{justify-self:start;background:var(--color-bg);border:1px solid var(--color-border-line);border-bottom-left-radius:4px}
+.mx-msg.wait{color:var(--color-fg-muted);font-style:italic}
+.mx-msg.err{border-color:var(--color-bad)}
+.mx-ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.mx-ask textarea{font:16px var(--font-anthropic-sans);padding:10px 12px;border:1px solid var(--color-border-line);border-radius:12px;background:var(--color-bg);color:var(--color-fg);resize:vertical;min-height:48px;width:100%;box-sizing:border-box}
+.mx-ask-btns{display:flex;gap:6px}
+.mx-ask button{font:15px var(--font-anthropic-sans);min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--color-fg);background:var(--color-fg);color:var(--color-bg);cursor:pointer}
+.mx-ask button[disabled]{opacity:.5;cursor:default}
+.mx-ask #chat-stop{background:transparent;color:var(--color-fg)}
+.mx-warn{font-size:14px;background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:12px 14px}
+</style>
+
+<div class="mx" lang="fr" data-read>
+<header class="mx-bar" id="entete">
+  <div>
+    <h1>Analyse du marché</h1>
+    <p class="mx-muted" style="margin-top:6px">Dernières clôtures du <span data-draw="date" data-source="valeurs" data-field="date" data-where="symbole=%5EFCHI">—</span>, Yahoo Finance. Pas un conseil en investissement personnalisé.</p>
+  </div>
+  <div class="mx-search" role="search">
+    <input id="recherche" type="search" autocomplete="off" placeholder="Rechercher une entreprise, un indice, un ETF…" aria-label="Rechercher une valeur" aria-controls="resultats">
+    <div class="mx-results" id="resultats" role="listbox" hidden data-draw="results" data-source="valeurs"></div>
+  </div>
+</header>
+
+<div class="mx-layout">
+<nav class="mx-nav" id="onglets" aria-label="Onglets">
+  <button type="button" data-tab="apercu" aria-current="page">Vue d'ensemble</button>
+  <button type="button" data-tab="fiche">Fiche valeur</button>
+  <button type="button" data-tab="liste">Toutes les valeurs</button>
+  <button type="button" data-tab="idees">Idées d'investissement</button>
+  <button type="button" data-tab="portefeuille">Mon portefeuille</button>
+  <button type="button" data-tab="actus">Actualités</button>
+  <button type="button" data-tab="apprendre">Apprendre</button>
+  <button type="button" data-tab="claude">Demander à Claude</button>
+</nav>
+
+<main class="mx-main">
+<section id="apercu">
+  <div class="mx-head">
+    <p style="font-size:17px;max-width:62ch">Sur <span data-draw="lede-per">—</span>, <b data-draw="lede-hausse" data-source="largeur" data-field="hausse" data-row="0">—</b> des <b data-draw="lede-n" data-source="largeur" data-field="n" data-row="0">—</b> valeurs du CAC 40 montent et <b data-draw="lede-mm" data-source="largeur" data-field="au_dessus_mm200" data-row="0">—</b> cotent au-dessus de leur moyenne 200 jours.</p>
+    <div class="mx-seg" role="group" aria-label="Période" id="periodes">
+      <button type="button" data-p="1j" aria-pressed="false">Veille</button>
+      <button type="button" data-p="1s" aria-pressed="false">1 sem.</button>
+      <button type="button" data-p="1m" aria-pressed="true">1 mois</button>
+      <button type="button" data-p="3m" aria-pressed="false">3 mois</button>
+      <button type="button" data-p="ytd" aria-pressed="false">Depuis janv.</button>
+      <button type="button" data-p="1a" aria-pressed="false">1 an</button>
+    </div>
+  </div>
+  <div class="mx-tiles" id="indices" data-draw="idx-tiles" data-source="valeurs vue"></div>
+  <div>
+    <h2 style="margin-bottom:8px">Pétrole, or, taux et devises</h2>
+    <div class="mx-tiles" id="macro" data-draw="macro-tiles" data-source="valeurs vue"></div>
+  </div>
+  <div class="mx-two">
+    <div class="mx-card" id="courbes">
+      <div class="mx-head"><h2>Indices mondiaux, base 100</h2><span class="mx-muted">Glissez sur le graphique pour comparer les indices sur une période ; cliquez un nom pour le mettre en avant</span></div>
+      <div class="mx-fig" data-draw="lines" data-source="indices"></div>
+      <div class="mx-legend" data-draw="legend" data-source="valeurs"></div>
+    </div>
+    <div class="mx-card" id="secteurs">
+      <div class="mx-head"><h2>Secteurs du CAC 40</h2></div>
+      <div class="mx-bars" data-draw="sect-bars" data-source="secteurs"></div>
+      <p class="mx-muted" style="margin-top:8px">Moyenne simple des valeurs de chaque secteur. Le chiffre après le nom est le nombre de valeurs.</p>
+    </div>
+  </div>
+  <div class="mx-card" id="carte">
+    <div class="mx-head"><h2>Carte des valeurs</h2>
+      <select class="dash-select" id="carte-zone" aria-label="Marché affiché">
+        <option value="France">CAC 40</option><option value="SBF">Autres valeurs françaises</option><option value="Europe">Europe hors France</option><option value="États-Unis">États-Unis</option><option value="Asie">Asie</option>
+      </select>
+    </div>
+    <div class="mx-sect" data-draw="heat" data-source="vue"></div>
+    <p class="mx-muted" style="margin-top:8px">Vert : hausse, rouge : baisse ; plus la couleur est franche, plus le mouvement est fort. Cliquez une case pour ouvrir sa fiche.</p>
+  </div>
+</section>
+
+<section id="fiche" hidden>
+  <div class="mx-card" data-draw="f-head" data-source="valeurs"></div>
+  <div class="mx-warnbox" data-draw="f-anom" data-source="valeurs"></div>
+  <div class="mx-tiles" data-draw="f-tiles" data-source="valeurs"></div>
+  <div class="mx-card" id="fiche-graphique">
+    <div class="mx-head"><h2>Évolution du cours</h2>
+      <div class="mx-seg" role="group" aria-label="Durée du graphique" id="f-periodes">
+        <button type="button" data-r="1m" aria-pressed="false">1 mois</button>
+        <button type="button" data-r="3m" aria-pressed="false">3 mois</button>
+        <button type="button" data-r="6m" aria-pressed="false">6 mois</button>
+        <button type="button" data-r="1a" aria-pressed="true">1 an</button>
+        <button type="button" data-r="2a" aria-pressed="false">2 ans</button>
+        <button type="button" data-r="5a" aria-pressed="false">5 ans</button>
+        <button type="button" data-r="max" aria-pressed="false">Tout</button>
+      </div>
+    </div>
+    <div class="mx-ctrls">
+      <label class="mx-check"><input type="checkbox" id="f-mm" checked> Moyennes 50 et 200 jours</label>
+      <div class="mx-cmp">
+        <div class="mx-search mx-search-sm"><input id="cmp-q" type="search" autocomplete="off" placeholder="Comparer avec…" aria-label="Ajouter une valeur à comparer"><div class="mx-results" id="cmp-res" hidden data-draw="cmp-results" data-source="valeurs"></div></div>
+        <div class="mx-chips" data-draw="cmp-chips" data-source="valeurs"></div>
+      </div>
+    </div>
+    <div class="mx-fig" data-draw="f-chart" data-source="series_fr series_eu series_us series_autres"></div>
+    <p class="mx-muted">Sans comparaison : trait plein pour la valeur, pointillés pour son indice de référence ramené au même départ, traits fins pour les moyennes 50 et 200 jours (vues jusqu'à 2 ans). Avec une comparaison, toutes les courbes partent de 100. Cliquez et faites glisser pour mesurer une période ; un simple clic efface la mesure.</p>
+  </div>
+  <div class="mx-two">
+    <div class="mx-card" id="fiche-simulateur">
+      <h2>Simuler un achat</h2>
+      <p class="mx-muted" style="margin:4px 0 10px">Hypothèses de rendement à modifier librement. Dividendes bruts, avant impôts ; montants en euros.</p>
+      <form class="mx-form" id="sim-form">
+        <label>Montant (€)<input id="sim-montant" type="number" min="0" step="any" value="10000"></label>
+        <label>Tranches<input id="sim-tranches" type="number" min="1" max="6" step="1" value="3"></label>
+        <label>Frais par ordre (€)<input id="sim-frais" type="number" min="0" step="0.5" value="2"></label>
+        <label>Durée (ans)<input id="sim-ans" type="number" min="1" max="30" step="1" value="5"></label>
+        <label>Dividende (%/an)<input id="sim-div" type="number" min="0" step="0.1" value="2"></label>
+        <label>Pessimiste (%/an)<input id="sim-pess" type="number" step="0.5" value="-5"></label>
+        <label>Central (%/an)<input id="sim-cent" type="number" step="0.5" value="6"></label>
+        <label>Optimiste (%/an)<input id="sim-opti" type="number" step="0.5" value="12"></label>
+      </form>
+      <div data-draw="f-sim" data-source="valeurs" style="margin-top:12px"></div>
+    </div>
+    <div class="mx-card" id="fiche-alerte">
+      <h2>Mes alertes sur cette valeur</h2>
+      <p class="mx-muted" style="margin:4px 0 10px">Vérifiées sur les cours de clôture, chaque matin. Les alertes déclenchées s'affichent dans « Le point du jour ».</p>
+      <form class="mx-alform" id="al-form">
+        <select class="dash-select" id="al-sens" aria-label="Condition"><option value="sous">Passe sous</option><option value="dessus">Passe au-dessus de</option></select>
+        <input id="al-seuil" type="number" step="0.01" min="0" aria-label="Seuil" placeholder="Seuil">
+        <button type="submit" class="mx-btn">Créer l'alerte</button>
+      </form>
+      <div data-draw="f-alerts" data-source="valeurs" style="margin-top:10px"></div>
+      <p class="mx-muted" id="al-off" hidden>Les alertes ne peuvent pas être enregistrées sur votre compte dans cet affichage.</p>
+    </div>
+  </div>
+  <div class="mx-two">
+    <div class="mx-card" id="fiche-lecture"><h2 style="margin-bottom:8px">Lecture rapide</h2><div class="mx-read" data-draw="f-read" data-source="valeurs"></div></div>
+    <div class="mx-card" id="fiche-actus"><h2 style="margin-bottom:8px">Actualités liées</h2><div class="mx-list" data-draw="f-news" data-source="actualites titres idees"></div></div>
+  </div>
+  <p class="mx-muted" data-draw="f-extra" data-source="valeurs"></p>
+</section>
+
+<section id="liste" hidden>
+  <div class="mx-card">
+    <div class="mx-head"><h2>Toutes les valeurs</h2>
+      <div class="mx-filters">
+        <select class="dash-select" id="l-zone" aria-label="Zone">
+          <option value="">Toutes les actions</option><option value="France">France (CAC 40)</option><option value="SBF">Autres valeurs françaises</option><option value="Europe">Europe hors France</option><option value="États-Unis">États-Unis</option><option value="Asie">Asie</option><option value="Indice">Indices</option><option value="ETF">ETF</option><option value="Macro">Pétrole, or, taux, devises</option>
+        </select>
+        <select class="dash-select" id="l-secteur" aria-label="Secteur" data-draw="l-secteurs" data-source="valeurs"></select>
+      </div>
+    </div>
+    <div class="mx-scroll"><table data-source="valeurs" data-row-key="symbole">
+      <thead><tr>
+        <th data-field="nom"><button type="button" data-sort="nom">Valeur</button></th>
+        <th data-field="secteur"><button type="button" data-sort="secteur">Secteur</button></th>
+        <th class="n" data-field="cours"><button type="button" data-sort="cours">Cours</button></th>
+        <th data-field="devise">Devise</th>
+        <th class="n" data-field="perf_1j"><button type="button" data-sort="perf_1j">Veille</button></th>
+        <th class="n" data-field="perf_1s"><button type="button" data-sort="perf_1s">1 sem.</button></th>
+        <th class="n" data-field="perf_1m"><button type="button" data-sort="perf_1m">1 mois</button></th>
+        <th class="n" data-field="perf_3m"><button type="button" data-sort="perf_3m">3 mois</button></th>
+        <th class="n" data-field="perf_ytd"><button type="button" data-sort="perf_ytd">Depuis janv.</button></th>
+        <th class="n" data-field="perf_1a"><button type="button" data-sort="perf_1a">1 an</button></th>
+        <th class="n" data-field="ecart_haut52"><button type="button" data-sort="ecart_haut52">vs plus haut</button></th>
+        <th class="n" data-field="ecart_mm200"><button type="button" data-sort="ecart_mm200">vs moy. 200 j</button></th>
+        <th class="n" data-field="volatilite_3m"><button type="button" data-sort="volatilite_3m">Volatilité</button></th>
+      </tr></thead>
+      <tbody data-draw="table"></tbody>
+    </table></div>
+    <p class="mx-muted" style="margin-top:6px">Variations et écarts en %. Cliquez un titre de colonne pour trier, une ligne pour ouvrir la fiche.</p>
+  </div>
+</section>
+
+<section id="idees" hidden>
+  <div class="mx-warn"><b>À lire avant tout.</b> Ces idées sont générales : elles ne connaissent ni votre épargne, ni vos projets, ni votre fiscalité. Gardez une épargne de précaution, n'investissez en actions que de l'argent dont vous n'aurez pas besoin avant 5 ans, et répartissez vos achats dans le temps et entre plusieurs entreprises.</div>
+  <div class="mx-head"><h2>Idées selon votre profil</h2>
+    <div class="mx-seg" role="group" aria-label="Profil" id="profils">
+      <button type="button" data-f="" aria-pressed="true">Tous</button>
+      <button type="button" data-f="Prudent" aria-pressed="false">Prudent</button>
+      <button type="button" data-f="Équilibré" aria-pressed="false">Équilibré</button>
+      <button type="button" data-f="Dynamique" aria-pressed="false">Dynamique</button>
+    </div>
+  </div>
+  <div class="mx-ideas" data-draw="ideas" data-source="idees valeurs"></div>
+  <div class="mx-card" id="signaux">
+    <h2>Ce que disent les chiffres aujourd'hui</h2>
+    <p class="mx-muted" style="margin:4px 0 10px">Tri automatique des actions suivies selon des règles simples, recalculé à chaque mise à jour des cours. Un point de départ pour chercher, pas une recommandation.</p>
+    <div class="mx-sig" data-draw="signals" data-source="signaux"></div>
+  </div>
+</section>
+
+<section id="portefeuille" hidden>
+  <div class="mx-warn"><b>Portefeuille d'entraînement.</b> Rien n'est réellement acheté : les achats et ventes se font au dernier cours de clôture, convertis en euros. Notez toujours pourquoi vous achetez, puis revenez comparer avec le résultat.</div>
+  <div class="mx-tiles" data-draw="pf-tiles" data-source="valeurs"></div>
+  <div class="mx-two">
+    <div class="mx-card" id="pf-achat">
+      <h2>Acheter (fictif)</h2>
+      <form class="mx-pfform" id="pf-form">
+        <div class="mx-search mx-search-sm"><input id="pf-q" type="search" autocomplete="off" placeholder="Choisir une valeur…" aria-label="Valeur à acheter"><div class="mx-results" id="pf-res" hidden data-draw="pf-results" data-source="valeurs"></div></div>
+        <p data-draw="pf-choix" data-source="valeurs" class="mx-muted"></p>
+        <label>Montant (€)<input id="pf-montant" type="number" min="1" step="any" value="1000"></label>
+        <label>Pourquoi j'achète<textarea id="pf-raison" rows="2" placeholder="Ex. : leader mondial en repli, je vise 5 ans"></textarea></label>
+        <button type="submit" class="mx-btn">Acheter</button>
+      </form>
+      <p data-draw="pf-msg" class="mx-muted" style="margin-top:8px"></p>
+    </div>
+    <div class="mx-card" id="pf-reglages">
+      <h2>Réglages</h2>
+      <form class="mx-pfform" id="pf-capform">
+        <label>Capital de départ (€)<input id="pf-capital" type="number" min="100" step="any" value="10000"></label>
+        <button type="submit" class="mx-btn mx-btn-ghost">Repartir de zéro avec ce capital</button>
+      </form>
+      <p class="mx-muted" style="margin-top:8px" data-draw="pf-sync"></p>
+    </div>
+  </div>
+  <div class="mx-card" id="pf-positions">
+    <h2>Mes positions</h2>
+    <div class="mx-scroll"><table>
+      <thead><tr><th>Valeur</th><th>Achat</th><th class="n">Quantité</th><th class="n">Prix d'achat</th><th class="n">Cours</th><th class="n">Valeur (€)</th><th class="n">Gain (€)</th><th class="n">Gain</th><th class="n">ETF Monde même période</th><th>Pourquoi</th><th></th></tr></thead>
+      <tbody data-draw="pf-table" data-source="valeurs"></tbody>
+    </table></div>
+  </div>
+  <div class="mx-card" id="pf-ventes">
+    <h2>Ventes</h2>
+    <div class="mx-scroll"><table>
+      <thead><tr><th>Valeur</th><th>Achat</th><th>Vente</th><th class="n">Gain (€)</th><th class="n">Gain</th><th>Pourquoi j'avais acheté</th></tr></thead>
+      <tbody data-draw="pf-hist"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="actus" hidden>
+  <div class="mx-head"><h2>Ce qui fait bouger les marchés</h2>
+    <div class="mx-seg" role="group" aria-label="Thème" id="themes" data-draw="themes" data-source="actualites"></div>
+  </div>
+  <div class="mx-card"><div class="mx-list" data-draw="news" data-source="actualites valeurs"></div></div>
+  <div class="mx-card" id="titres-marche">
+    <h2>Derniers titres de la presse financière</h2>
+    <p class="mx-muted" style="margin:4px 0 10px">Titres de Yahoo Finance, traduits en français par la mise à jour quotidienne quand c'est possible.</p>
+    <div class="mx-list" data-draw="headlines" data-source="titres"></div>
+  </div>
+</section>
+
+<section id="apprendre" hidden>
+  <div class="mx-card mx-learn-top">
+    <div class="mx-head"><h2>Apprendre l'analyse financière</h2><span class="mx-muted">8 cours de 6 à 8 minutes, chacun avec son quiz</span></div>
+    <div data-draw="learn-progress" class="mx-progress"></div>
+    <p class="mx-muted" style="margin-top:8px"><span id="sync-wait">Connexion à votre compte…</span><span id="sync-ok" hidden>Progression enregistrée sur votre compte Claude : vous la retrouvez sur tous vos appareils.</span><span id="sync-err" hidden>Impossible d'enregistrer sur votre compte pour le moment : la progression est gardée dans ce navigateur.</span></p>
+  </div>
+  <div class="mx-card" id="quiz-du-jour">
+    <div class="mx-head"><h2>Quiz du jour</h2><span class="mx-muted">5 questions sur les vrais chiffres du tableau de bord, nouvelles chaque jour</span></div>
+    <div data-draw="daily-quiz" data-source="valeurs"></div>
+  </div>
+  <div class="mx-lessons">
+    <details class="mx-card mx-lesson" id="cours-l1">
+      <summary><span class="mx-lnum">1</span><span class="mx-ltitle">Les bases : action, indice, ETF, dividende<small>6 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l1"></span></summary>
+      <div class="mx-lbody">
+        <p>Une action est une petite part d&#x27;une entreprise. Si l&#x27;entreprise gagne de l&#x27;argent et grandit, l&#x27;action vaut en général plus cher ; si elle va mal, elle baisse. Son prix, le cours, change à chaque échange en Bourse.</p><ul><li>Un indice mesure un groupe d&#x27;actions : le CAC 40 suit les 40 plus grandes entreprises françaises, le S&amp;P 500 les 500 plus grandes américaines.</li><li>Un ETF (ou tracker) est un fonds qui copie un indice : avec un seul achat, vous possédez un peu de toutes les entreprises de l&#x27;indice, pour des frais faibles.</li><li>Le dividende est la part du bénéfice qu&#x27;une entreprise reverse chaque année à ses actionnaires, en euros par action.</li><li>Le PEA est une enveloppe fiscale française pour les actions européennes : après 5 ans de détention, les gains ne paient plus l&#x27;impôt sur le revenu, seulement les prélèvements sociaux.</li></ul><p>Gagner en Bourse vient donc de deux sources : la hausse du cours (plus-value) et les dividendes. Perdre vient d&#x27;une baisse du cours, qui peut être forte et durer des années.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="tab:apercu">Voir les indices</button><button type="button" class="mx-chip" data-go="fiche:CW8.PA">Ouvrir la fiche de l&#x27;ETF MSCI World</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l1" data-q="0" data-ok="1"><p class="mx-qt">1. Qu&#x27;achète-t-on avec un ETF CAC 40 ?</p><div class="mx-opts"><button type="button" data-i="0">Une seule action française</button><button type="button" data-i="1">Un peu des 40 entreprises du CAC 40</button><button type="button" data-i="2">Une obligation de l&#x27;État français</button></div><p class="mx-expl" hidden>Un ETF copie un indice : il contient toutes les entreprises de cet indice, dans les mêmes proportions.</p></div><div class="mx-q" data-l="l1" data-q="1" data-ok="0"><p class="mx-qt">2. Qu&#x27;est-ce qu&#x27;un dividende ?</p><div class="mx-opts"><button type="button" data-i="0">Une part du bénéfice versée aux actionnaires</button><button type="button" data-i="1">Les frais du courtier</button><button type="button" data-i="2">La baisse d&#x27;une action en une journée</button></div><p class="mx-expl" hidden>Le dividende est une part du bénéfice reversée chaque année ; toutes les entreprises n&#x27;en versent pas.</p></div><div class="mx-q" data-l="l1" data-q="2" data-ok="1"><p class="mx-qt">3. Après combien d&#x27;années un PEA devient-il avantageux fiscalement ?</p><div class="mx-opts"><button type="button" data-i="0">1 an</button><button type="button" data-i="1">5 ans</button><button type="button" data-i="2">10 ans</button></div><p class="mx-expl" hidden>Après 5 ans, les gains d&#x27;un PEA ne supportent plus que les prélèvements sociaux.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l1">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l2">
+      <summary><span class="mx-lnum">2</span><span class="mx-ltitle">Lire un graphique de cours<small>7 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l2"></span></summary>
+      <div class="mx-lbody">
+        <p>Un graphique de cours montre le prix de clôture de chaque séance. Commencez toujours par regarder la période affichée : un même titre peut être en hausse sur 5 ans et en baisse sur 3 mois.</p><ul><li>La tendance : une suite de sommets et de creux de plus en plus hauts signale une hausse ; de plus en plus bas, une baisse.</li><li>Le plus haut et le plus bas d&#x27;une période servent de repères : beaucoup d&#x27;investisseurs regardent si un cours s&#x27;en approche ou s&#x27;en éloigne.</li><li>Base 100 : pour comparer des courbes de prix différents, on les fait toutes partir de 100. Un indice à 108 a gagné 8 %.</li><li>Échelle logarithmique : sur de longues périodes, une même hauteur représente le même pourcentage. Passer de 20 à 40 € (+100 %) prend autant de place que de 100 à 200 €.</li></ul><p>Attention aux pourcentages : une baisse de 50 % demande ensuite une hausse de 100 % pour revenir au point de départ. C&#x27;est pour cela que les fortes chutes sont si coûteuses.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="fiche:SU.PA">Mesurer une période sur la fiche Schneider</button><button type="button" class="mx-chip" data-go="tab:apercu">Comparer les indices en base 100</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l2" data-q="0" data-ok="2"><p class="mx-qt">1. Une action perd 50 %. De combien doit-elle monter pour revenir à son prix de départ ?</p><div class="mx-opts"><button type="button" data-i="0">+50 %</button><button type="button" data-i="1">+75 %</button><button type="button" data-i="2">+100 %</button></div><p class="mx-expl" hidden>Si 100 € deviennent 50 €, il faut doubler (+100 %) pour revenir à 100 €.</p></div><div class="mx-q" data-l="l2" data-q="1" data-ok="0"><p class="mx-qt">2. Sur un graphique en base 100, un indice affiche 94. Que s&#x27;est-il passé ?</p><div class="mx-opts"><button type="button" data-i="0">Il a perdu 6 %</button><button type="button" data-i="1">Il vaut 94 points</button><button type="button" data-i="2">Il a gagné 94 %</button></div><p class="mx-expl" hidden>En base 100, 94 signifie 6 % de moins qu&#x27;au point de départ.</p></div><div class="mx-q" data-l="l2" data-q="2" data-ok="1"><p class="mx-qt">3. Pourquoi utiliser une échelle logarithmique sur 20 ans ?</p><div class="mx-opts"><button type="button" data-i="0">Pour cacher les baisses</button><button type="button" data-i="1">Pour que la même hauteur représente le même pourcentage</button><button type="button" data-i="2">Parce que c&#x27;est plus joli</button></div><p class="mx-expl" hidden>Sur une longue période, l&#x27;échelle logarithmique rend comparables les variations anciennes et récentes.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l2">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l3">
+      <summary><span class="mx-lnum">3</span><span class="mx-ltitle">La moyenne 200 jours et la tendance de fond<small>6 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l3"></span></summary>
+      <div class="mx-lbody">
+        <p>La moyenne mobile 200 jours est la moyenne des 200 dernières clôtures, soit environ 10 mois de Bourse. Elle lisse les à-coups et montre la tendance de fond.</p><ul><li>Cours au-dessus de sa moyenne 200 jours : tendance de fond plutôt haussière.</li><li>Cours en dessous : tendance de fond plutôt baissière ; beaucoup d&#x27;investisseurs attendent un retour au-dessus avant d&#x27;acheter en une fois.</li><li>Quand la moyenne 50 jours passe au-dessus de la 200 jours, on parle de « croix dorée » (signal positif) ; l&#x27;inverse est une « croix de la mort ».</li><li>Ce n&#x27;est pas une prédiction : c&#x27;est un repère pour ne pas acheter à contre-courant sans le savoir.</li></ul><p>Sur un indice, la part des valeurs au-dessus de leur moyenne 200 jours mesure la santé du marché : plus elle est élevée, plus la hausse est générale.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="tab:apercu">Voir la largeur du marché</button><button type="button" class="mx-chip" data-go="tab:liste">Trier les valeurs par écart à la moyenne 200 jours</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l3" data-q="0" data-ok="0"><p class="mx-qt">1. Une action cote 15 % sous sa moyenne 200 jours. Que dit ce repère ?</p><div class="mx-opts"><button type="button" data-i="0">Tendance de fond baissière</button><button type="button" data-i="1">L&#x27;action va forcément remonter</button><button type="button" data-i="2">L&#x27;action est bon marché</button></div><p class="mx-expl" hidden>Le repère décrit la tendance passée ; il ne dit rien de la valeur de l&#x27;entreprise ni de l&#x27;avenir.</p></div><div class="mx-q" data-l="l3" data-q="1" data-ok="1"><p class="mx-qt">2. La moyenne 200 jours couvre environ :</p><div class="mx-opts"><button type="button" data-i="0">200 jours calendaires, soit 6 mois et demi</button><button type="button" data-i="1">10 mois de séances de Bourse</button><button type="button" data-i="2">2 ans</button></div><p class="mx-expl" hidden>Il y a environ 252 séances par an : 200 séances font à peu près 10 mois.</p></div><div class="mx-q" data-l="l3" data-q="2" data-ok="0"><p class="mx-qt">3. Comment appelle-t-on le passage de la moyenne 50 jours au-dessus de la 200 jours ?</p><div class="mx-opts"><button type="button" data-i="0">La croix dorée</button><button type="button" data-i="1">Le double creux</button><button type="button" data-i="2">La croix de la mort</button></div><p class="mx-expl" hidden>La croix dorée est considérée comme un signal haussier, la croix de la mort comme un signal baissier.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l3">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l4">
+      <summary><span class="mx-lnum">4</span><span class="mx-ltitle">Volatilité et risque<small>6 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l4"></span></summary>
+      <div class="mx-lbody">
+        <p>La volatilité mesure l&#x27;amplitude des variations d&#x27;un cours. Une volatilité annualisée de 20 % signifie, en gros, qu&#x27;une variation de ±20 % sur un an n&#x27;aurait rien d&#x27;inhabituel.</p><ul><li>Grandes entreprises stables : souvent 15 à 25 % de volatilité. Valeurs technologiques ou en difficulté : 40 % et plus.</li><li>L&#x27;écart au plus haut d&#x27;un an montre de combien un titre a déjà chuté.</li><li>La pire baisse en cours de route (drawdown) est la question à se poser avant d&#x27;acheter : pourrais-je supporter de voir -30 % sans vendre ?</li><li>Plus de rendement espéré va presque toujours avec plus de risque.</li></ul><p>Le vrai risque n&#x27;est pas la volatilité elle-même, mais d&#x27;être obligé de vendre au mauvais moment. D&#x27;où la règle : n&#x27;investir en actions que de l&#x27;argent dont on n&#x27;a pas besoin avant plusieurs années.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="tab:liste">Trier les valeurs par volatilité</button><button type="button" class="mx-chip" data-go="tab:idees">Voir le nuage performance et risque</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l4" data-q="0" data-ok="2"><p class="mx-qt">1. Quelle volatilité est la plus élevée ?</p><div class="mx-opts"><button type="button" data-i="0">15 %</button><button type="button" data-i="1">22 %</button><button type="button" data-i="2">45 %</button></div><p class="mx-expl" hidden>45 % de volatilité annualisée correspond à une valeur très agitée.</p></div><div class="mx-q" data-l="l4" data-q="1" data-ok="1"><p class="mx-qt">2. Que mesure le drawdown ?</p><div class="mx-opts"><button type="button" data-i="0">Le dividende</button><button type="button" data-i="1">La pire baisse depuis un sommet</button><button type="button" data-i="2">Le nombre d&#x27;actions échangées</button></div><p class="mx-expl" hidden>Le drawdown est la plus forte baisse d&#x27;un sommet jusqu&#x27;au creux suivant.</p></div><div class="mx-q" data-l="l4" data-q="2" data-ok="1"><p class="mx-qt">3. Pourquoi ne pas investir en actions l&#x27;argent dont on aura besoin dans un an ?</p><div class="mx-opts"><button type="button" data-i="0">Parce que les actions ne rapportent rien</button><button type="button" data-i="1">Parce qu&#x27;on risque de devoir vendre pendant une baisse</button><button type="button" data-i="2">Parce que c&#x27;est interdit</button></div><p class="mx-expl" hidden>Sur un an, une baisse de 20 ou 30 % est possible : il faut pouvoir attendre la remontée.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l4">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l5">
+      <summary><span class="mx-lnum">5</span><span class="mx-ltitle">Les comptes d&#x27;une entreprise<small>8 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l5"></span></summary>
+      <div class="mx-lbody">
+        <p>Pour savoir si une entreprise va bien, on lit son compte de résultat (ce qu&#x27;elle gagne sur l&#x27;année) et son bilan (ce qu&#x27;elle possède et ce qu&#x27;elle doit). On les trouve dans le rapport annuel, rubrique Investisseurs de son site.</p><ul><li>Chiffre d&#x27;affaires : le total des ventes. On regarde sa croissance, surtout « organique » (hors rachats et effets de change).</li><li>Marge opérationnelle : résultat opérationnel ÷ chiffre d&#x27;affaires. Elle dit combien l&#x27;entreprise garde sur 100 € de ventes.</li><li>Bénéfice net et bénéfice par action (BPA) : ce qui revient aux actionnaires.</li><li>Dette nette : dettes moins trésorerie. On la compare souvent au résultat d&#x27;exploitation annuel (EBITDA) : au-delà de 3 fois, elle devient lourde.</li><li>Flux de trésorerie disponible (free cash flow) : l&#x27;argent réellement généré, qui paie dividendes et rachats.</li></ul><p>Une bonne entreprise fait croître ses ventes, garde des marges stables ou en hausse, et ne s&#x27;endette pas trop. Le rachat de PTC par Schneider est un exemple : activité solide, mais dette en hausse.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="fiche:SU.PA">Ouvrir la fiche Schneider Electric</button><button type="button" class="mx-chip" data-go="tab:actus">Lire les actualités d&#x27;entreprises</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l5" data-q="0" data-ok="0"><p class="mx-qt">1. Une entreprise vend 1 000 M€ et dégage 150 M€ de résultat opérationnel. Sa marge opérationnelle est :</p><div class="mx-opts"><button type="button" data-i="0">15 %</button><button type="button" data-i="1">1,5 %</button><button type="button" data-i="2">150 %</button></div><p class="mx-expl" hidden>150 ÷ 1 000 = 15 %.</p></div><div class="mx-q" data-l="l5" data-q="1" data-ok="0"><p class="mx-qt">2. Que signifie une croissance « organique » ?</p><div class="mx-opts"><button type="button" data-i="0">Une croissance sans rachat d&#x27;entreprise ni effet de change</button><button type="button" data-i="1">Une croissance dans l&#x27;agriculture biologique</button><button type="button" data-i="2">Une croissance du cours de Bourse</button></div><p class="mx-expl" hidden>La croissance organique isole ce que l&#x27;entreprise a réalisé par elle-même.</p></div><div class="mx-q" data-l="l5" data-q="2" data-ok="2"><p class="mx-qt">3. Une dette nette égale à 5 fois l&#x27;EBITDA est :</p><div class="mx-opts"><button type="button" data-i="0">Très faible</button><button type="button" data-i="1">Normale</button><button type="button" data-i="2">Lourde</button></div><p class="mx-expl" hidden>Au-delà d&#x27;environ 3 fois, la dette pèse et rend l&#x27;entreprise plus fragile si l&#x27;activité ralentit.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l5">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l6">
+      <summary><span class="mx-lnum">6</span><span class="mx-ltitle">Valoriser une action : PER et rendement<small>7 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l6"></span></summary>
+      <div class="mx-lbody">
+        <p>Une bonne entreprise peut être une mauvaise affaire si on la paie trop cher. Deux ratios simples aident à juger le prix.</p><ul><li>PER (Price Earnings Ratio) = cours ÷ bénéfice par action. Un PER de 20 signifie qu&#x27;on paie 20 années de bénéfices actuels.</li><li>On compare un PER à celui du secteur et à l&#x27;historique de l&#x27;entreprise : LVMH à 17 alors qu&#x27;il vaut d&#x27;habitude 20 à 25 paraît moins cher que d&#x27;habitude.</li><li>Un PER élevé n&#x27;est pas forcément cher si les bénéfices croissent vite ; un PER bas peut cacher des bénéfices en chute.</li><li>Rendement du dividende = dividende annuel ÷ cours. 4,68 € de dividende pour une action à 227 € font environ 2,1 %.</li></ul><p>Méfiance avec les rendements très élevés (8 % et plus) : ils signalent souvent un cours qui a chuté parce que le marché doute du prochain dividende.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="fiche:SU.PA">Voir l&#x27;exemple Schneider (PER, dividende)</button><button type="button" class="mx-chip" data-go="tab:idees">Lire l&#x27;idée sur les leaders en repli</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l6" data-q="0" data-ok="1"><p class="mx-qt">1. Une action cote 100 € et son bénéfice par action est de 5 €. Son PER est :</p><div class="mx-opts"><button type="button" data-i="0">5</button><button type="button" data-i="1">20</button><button type="button" data-i="2">500</button></div><p class="mx-expl" hidden>100 ÷ 5 = 20.</p></div><div class="mx-q" data-l="l6" data-q="1" data-ok="1"><p class="mx-qt">2. Une action à 50 € verse 2 € de dividende. Son rendement est :</p><div class="mx-opts"><button type="button" data-i="0">2 %</button><button type="button" data-i="1">4 %</button><button type="button" data-i="2">25 %</button></div><p class="mx-expl" hidden>2 ÷ 50 = 4 %.</p></div><div class="mx-q" data-l="l6" data-q="2" data-ok="1"><p class="mx-qt">3. Un rendement de dividende de 12 % doit d&#x27;abord vous faire penser :</p><div class="mx-opts"><button type="button" data-i="0">C&#x27;est une excellente affaire</button><button type="button" data-i="1">Le marché doute peut-être du prochain dividende</button><button type="button" data-i="2">L&#x27;entreprise est très solide</button></div><p class="mx-expl" hidden>Un rendement anormalement haut vient souvent d&#x27;un cours effondré : le dividende risque d&#x27;être réduit.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l6">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l7">
+      <summary><span class="mx-lnum">7</span><span class="mx-ltitle">Qui influence quoi : taux, inflation, pétrole, dollar<small>8 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l7"></span></summary>
+      <div class="mx-lbody">
+        <p>Les marchés réagissent beaucoup aux grandes données économiques. Retenez les liens les plus fréquents, en gardant en tête qu&#x27;ils ne sont pas automatiques.</p><ul><li>Hausse des taux des banques centrales : les actions de croissance (technologie) baissent souvent, les banques en profitent, l&#x27;immobilier coté souffre, l&#x27;or recule.</li><li>Inflation élevée : les banques centrales montent leurs taux pour la freiner, d&#x27;où la pression sur les actions.</li><li>Pétrole en hausse : bon pour TotalEnergies ou Shell, mauvais pour les compagnies aériennes, la chimie et le pouvoir d&#x27;achat.</li><li>Dollar fort : aide les exportateurs européens (Airbus, luxe), pèse sur les pays émergents et sur l&#x27;or.</li><li>Craintes de récession : les valeurs défensives (santé, consommation de base, services publics) résistent mieux.</li></ul><p>Chaque actualité de l&#x27;onglet Actualités a un encadré « Ce que ça influence » : entraînez-vous à deviner l&#x27;effet avant de le lire.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="tab:actus">S&#x27;entraîner sur les actualités</button><button type="button" class="mx-chip" data-go="tab:apercu">Voir pétrole, or, taux et devises</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l7" data-q="0" data-ok="0"><p class="mx-qt">1. La BCE monte ses taux. Quel secteur en profite le plus souvent ?</p><div class="mx-opts"><button type="button" data-i="0">Les banques</button><button type="button" data-i="1">L&#x27;immobilier coté</button><button type="button" data-i="2">La technologie</button></div><p class="mx-expl" hidden>Les banques gagnent plus sur leurs prêts quand les taux montent.</p></div><div class="mx-q" data-l="l7" data-q="1" data-ok="1"><p class="mx-qt">2. Le pétrole chute de 20 %. Quelle entreprise en souffre le plus ?</p><div class="mx-opts"><button type="button" data-i="0">Air France-KLM</button><button type="button" data-i="1">TotalEnergies</button><button type="button" data-i="2">Danone</button></div><p class="mx-expl" hidden>Les pétrolières vendent moins cher leur production ; les compagnies aériennes, elles, en profitent.</p></div><div class="mx-q" data-l="l7" data-q="2" data-ok="0"><p class="mx-qt">3. Le dollar se renforce face à l&#x27;euro. Qui en profite ?</p><div class="mx-opts"><button type="button" data-i="0">Les exportateurs européens qui vendent en dollars</button><button type="button" data-i="1">Les touristes américains seulement</button><button type="button" data-i="2">Personne</button></div><p class="mx-expl" hidden>Leurs ventes en dollars valent plus d&#x27;euros une fois converties.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l7">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+    <details class="mx-card mx-lesson" id="cours-l8">
+      <summary><span class="mx-lnum">8</span><span class="mx-ltitle">Gérer son risque et construire un portefeuille<small>7 min de lecture · quiz de 3 questions</small></span><span class="mx-lbadge" data-draw="lesson-badge" data-l="l8"></span></summary>
+      <div class="mx-lbody">
+        <p>Les meilleurs investisseurs particuliers ne sont pas ceux qui devinent le mieux, mais ceux qui évitent les grosses erreurs.</p><ul><li>Épargne de précaution d&#x27;abord : 3 à 6 mois de dépenses sur un livret, jamais en Bourse.</li><li>Diversifier : un ETF monde comme socle, puis éventuellement quelques actions, sans qu&#x27;aucune ne dépasse 5 à 10 % du total.</li><li>Acheter en plusieurs fois (ou chaque mois) pour ne pas tout miser sur un seul prix d&#x27;entrée.</li><li>Écrire avant d&#x27;acheter pourquoi on achète, et à quelle condition on vendrait. Relire ses notes évite d&#x27;agir sous le coup de l&#x27;émotion.</li><li>Penser frais et fiscalité : PEA pour les actions européennes et les ETF éligibles, frais de courtage bas.</li></ul><p>Un portefeuille fictif est le meilleur entraînement : choisissez 5 valeurs, notez vos raisons, et revenez un mois plus tard mesurer le résultat avec l&#x27;outil de mesure des graphiques.</p>
+        <div class="mx-practice"><b>À pratiquer sur le tableau de bord</b><div class="mx-chips"><button type="button" class="mx-chip" data-go="tab:idees">Lire les idées par profil</button><button type="button" class="mx-chip" data-go="tab:claude">Poser une question à Claude</button></div></div>
+        <div class="mx-quiz"><h3>Quiz</h3><div class="mx-q" data-l="l8" data-q="0" data-ok="0"><p class="mx-qt">1. Quelle part de son épargne mettre sur une seule action, au maximum, selon la règle courante ?</p><div class="mx-opts"><button type="button" data-i="0">5 à 10 %</button><button type="button" data-i="1">50 %</button><button type="button" data-i="2">100 % si on y croit</button></div><p class="mx-expl" hidden>Au-delà, une seule mauvaise nouvelle peut abîmer tout le portefeuille.</p></div><div class="mx-q" data-l="l8" data-q="1" data-ok="0"><p class="mx-qt">2. Où placer son épargne de précaution ?</p><div class="mx-opts"><button type="button" data-i="0">Sur un livret disponible</button><button type="button" data-i="1">Sur un ETF monde</button><button type="button" data-i="2">Sur une action à fort dividende</button></div><p class="mx-expl" hidden>Elle doit être disponible immédiatement et sans risque de baisse.</p></div><div class="mx-q" data-l="l8" data-q="2" data-ok="1"><p class="mx-qt">3. Pourquoi acheter en plusieurs fois ?</p><div class="mx-opts"><button type="button" data-i="0">Pour payer plus de frais</button><button type="button" data-i="1">Pour ne pas dépendre d&#x27;un seul prix d&#x27;entrée</button><button type="button" data-i="2">Parce que c&#x27;est obligatoire</button></div><p class="mx-expl" hidden>Étaler les achats lisse le prix moyen et réduit le regret si le marché baisse juste après.</p></div><button type="button" class="mx-chip mx-qreset" data-l="l8">Recommencer ce quiz</button></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="claude" hidden>
+  <div class="mx-card mx-chat">
+    <div class="mx-head"><h2>Demander à Claude</h2><button type="button" class="mx-chip" id="chat-reset">Nouvelle conversation</button></div>
+    <p class="mx-muted" style="margin-bottom:10px">Claude répond à partir des chiffres, du point du jour, des actualités et de la fiche ouverte sur cette page. Ici, il n'a pas accès à internet et ne donne pas de conseil personnalisé. Chaque question utilise votre compte Claude ; la page vous demande votre accord la première fois.</p>
+    <div class="mx-chips" id="chat-sugg">
+      <button type="button" class="mx-chip">Résume-moi la dernière séance simplement</button>
+      <button type="button" class="mx-chip">Explique-moi la fiche valeur que j'ai ouverte comme à un débutant</button>
+      <button type="button" class="mx-chip">C'est quoi la moyenne 200 jours et comment l'utiliser ?</button>
+      <button type="button" class="mx-chip">Quels secteurs résistent le mieux en ce moment, et pourquoi ?</button>
+      <button type="button" class="mx-chip">Quels sont les principaux risques du marché actuel ?</button>
+    </div>
+    <div class="mx-log" data-draw="chat-log" data-source="valeurs point_du_jour actualites idees" aria-live="polite"></div>
+    <form class="mx-ask" id="chat-form">
+      <textarea id="chat-input" rows="2" placeholder="Votre question… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)" aria-label="Votre question"></textarea>
+      <div class="mx-ask-btns"><button type="submit" id="chat-send">Envoyer</button><button type="button" id="chat-stop" hidden>Arrêter</button></div>
+    </form>
+    <p class="mx-muted" id="chat-off" hidden>La discussion n'est pas disponible dans cet affichage. Ouvrez le tableau de bord sur claude.ai, ou utilisez le commentaire ci-dessous.</p>
+  </div>
+  <div class="mx-card">
+    <h2>Demander une modification du tableau de bord</h2>
+    <p style="margin:6px 0 10px;max-width:70ch">Pour ajouter une entreprise, un graphique, un onglet ou corriger quelque chose, écrivez un commentaire et choisissez de l'envoyer à Claude : il arrive dans la conversation Claude qui a construit ce tableau de bord.</p>
+    <button type="button" class="mx-chip" id="chat-comment">Écrire un commentaire à Claude</button>
+    <p class="mx-muted" id="comment-soft" hidden>Cliquez d'abord dans la page, puis réessayez.</p>
+    <p class="mx-muted" id="comment-off" hidden>Les commentaires ne sont pas disponibles ici : utilisez le bouton Commentaires de claude.ai, ou écrivez directement dans la conversation avec Claude.</p>
+  </div>
+</section>
+</main>
+
+<aside class="mx-side" id="point-du-jour" aria-label="Le point du jour">
+<details class="mx-pdd" id="pdj-details" open>
+<summary><div>
+    <h2>Le point du jour</h2>
+    <p class="mx-muted">Séance du <span data-draw="pd-date" data-source="point_du_jour">—</span></p>
+  </div><span class="mx-pdd-ico" aria-hidden="true"></span></summary>
+<div class="mx-pdbody">
+  <div class="mx-pd" data-draw="pd-marches" data-source="valeurs"></div>
+  <div data-draw="pd-texte" data-source="point_du_jour" style="display:grid;gap:8px"></div>
+  <div><h3>Plus fortes hausses</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-hausses" data-source="veille"></div></div>
+  <div><h3>Plus fortes baisses</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-baisses" data-source="veille"></div></div>
+  <div><h3>Mes alertes</h3><div class="mx-pd" style="margin-top:4px" data-draw="pd-alertes" data-source="valeurs"></div></div>
+  <div><h3>À surveiller</h3><ul style="margin-top:4px" data-draw="pd-agenda" data-source="point_du_jour"></ul></div>
+</div>
+</details>
+</aside>
+</div>
+</div>
+
+<script>
+{
+const CH = {'1j': 'perf_1j', '1s': 'perf_1s', '1m': 'perf_1m', '3m': 'perf_3m', 'ytd': 'perf_ytd', '1a': 'perf_1a'};
+const LIB = {'1j': 'la dernière séance', '1s': 'une semaine', '1m': 'un mois', '3m': 'trois mois', 'ytd': 'l\'année en cours', '1a': 'un an'};
+const per = () => (CH[dash.params().periode] ? dash.params().periode : '1m');
+const f0 = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 0});
+const f1 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const f2 = new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fpx = (v) => v == null ? '—' : v >= 1000 ? f0.format(v) : v < 5 ? new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 3, maximumFractionDigits: 4}).format(v) : f2.format(v);
+const sgn = (v, f) => v == null || !Number.isFinite(+v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + (f || f1).format(Math.abs(v));
+const tone = (v) => v > 0 ? 'mx-up' : v < 0 ? 'mx-down' : '';
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const parseD = d3.utcParse('%Y-%m-%d');
+const jour = (t) => `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]} ${t.getUTCFullYear()}`;
+const el$ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const mark = (e, src, field, sym) => { e.dataset.source = src; e.dataset.field = field; if (sym != null) e.dataset.where = 'symbole=' + encodeURIComponent(sym); return e; };
+const fail = (el, d, what) => { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} n'a pas pu être chargé.` : '—'; };
+const axisStyle = (g) => { g.select('.domain').style('stroke', 'var(--cds-chart-axis)'); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); g.selectAll('text').attr('class', 'm').style('font-size', '12px'); };
+const heatBg = (v, max) => { const k = Math.min(1, Math.abs(v || 0) / max); return `color-mix(in srgb, ${v >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'} ${Math.round(8 + 52 * k)}%, var(--color-panel))`; };
+/* ---------- mesure d'une période par cliquer-glisser ---------- */
+const attachMeasure = (el, s, o) => {
+  const main = o.list.find((q) => q.main) || o.list[0];
+  if (!main || main.pts.length < 2) return {down() {}, move() { return false; }, up() {}};
+  const bis = d3.bisector((p) => p.t).center;
+  const idx = (mx) => Math.max(0, Math.min(main.pts.length - 1, bis(main.pts, o.x.invert(mx))));
+  const band = s.append('rect').attr('y', o.m.t).attr('height', o.H - o.m.t - o.m.b).style('display', 'none').style('pointer-events', 'none').style('opacity', .14);
+  const e1 = s.append('line').attr('y1', o.m.t).attr('y2', o.H - o.m.b).style('display', 'none').style('stroke', 'var(--color-fg)').style('stroke-dasharray', '2 3');
+  const e2 = s.append('line').attr('y1', o.m.t).attr('y2', o.H - o.m.b).style('display', 'none').style('stroke', 'var(--color-fg)').style('stroke-dasharray', '2 3');
+  const trend = s.append('line').style('display', 'none').style('stroke-width', 2.5).style('stroke-linecap', 'round').style('pointer-events', 'none');
+  const d0 = s.append('circle').attr('r', 5).style('display', 'none').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  const d1 = s.append('circle').attr('r', 5).style('display', 'none').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
+  const box = d3.select(el).append('div').attr('class', 'mx-measure').style('display', 'none');
+  const court = (t) => `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]}${o.longDates ? ' ' + t.getUTCFullYear() : ''}`;
+  const near = (pts, t) => pts[Math.max(0, Math.min(pts.length - 1, bis(pts, t)))];
+  const show = (on) => [band, e1, e2, trend, d0, d1, box].forEach((n) => n.style('display', on ? null : 'none'));
+  let a = null, dragging = false, moved = false;
+  const render = (i, j) => {
+    const lo = Math.min(i, j), hi = Math.max(i, j); if (hi === lo) return;
+    const p0 = main.pts[lo], p1 = main.pts[hi], slice = main.pts.slice(lo, hi + 1);
+    const chg = (p1.c / p0.c - 1) * 100, col = chg >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+    const X0 = o.x(p0.t), X1 = o.x(p1.t);
+    show(true);
+    band.attr('x', X0).attr('width', Math.max(1, X1 - X0)).style('fill', col);
+    e1.attr('x1', X0).attr('x2', X0); e2.attr('x1', X1).attr('x2', X1);
+    trend.attr('x1', X0).attr('y1', o.y(p0.c)).attr('x2', X1).attr('y2', o.y(p1.c)).style('stroke', col);
+    d0.attr('cx', X0).attr('cy', o.y(p0.c)).style('fill', col); d1.attr('cx', X1).attr('cy', o.y(p1.c)).style('fill', col);
+    const days = Math.round((p1.t - p0.t) / 864e5);
+    box.selectAll('*').remove();
+    box.append('div').attr('class', 'mx-mh').text(`${court(p0.t)} → ${court(p1.t)} · ${hi - lo} séance${hi - lo > 1 ? 's' : ''}`);
+    const big = box.append('div').attr('class', 'mx-mbig');
+    big.append('span').attr('class', tone(chg)).text(sgn(chg) + ' %');
+    if (o.mode === 'multi') {
+      big.append('small').text(main.n);
+      const all = o.list.map((q) => { const a0 = near(q.pts, p0.t), a1 = near(q.pts, p1.t); return {n: q.n, v: (a1.c / a0.c - 1) * 100}; }).sort((u, w) => w.v - u.v);
+      const row = (lab, r) => { const d = box.append('div').attr('class', 'mx-mrow'); d.append('span').text(`${lab} : ${r.n}`); d.append('b').attr('class', tone(r.v)).text(sgn(r.v) + ' %'); };
+      if (all.length > 1) { row('Meilleur', all[0]); row('Pire', all[all.length - 1]); }
+    } else {
+      big.append('small').text(`${sgn(p1.c - p0.c, f2)} ${o.unit || ''}`);
+      if (o.ref && o.ref.pts.length > 1) {
+        const r0 = near(o.ref.pts, p0.t), r1 = near(o.ref.pts, p1.t), rv = (r1.c / r0.c - 1) * 100;
+        const d = box.append('div').attr('class', 'mx-mrow'); d.append('span').text(o.ref.n); d.append('b').attr('class', tone(rv)).text(sgn(rv) + ' %');
+      } else if (days >= 365) {
+        const d = box.append('div').attr('class', 'mx-mrow'); d.append('span').text('Par an'); const v = (Math.pow(p1.c / p0.c, 365 / days) - 1) * 100; d.append('b').attr('class', tone(v)).text(sgn(v) + ' %');
+      }
+    }
+    box.style('left', (o.m.l + 6) + 'px').style('top', (o.m.t + 4) + 'px');
+  };
+  const clear = () => show(false);
+  return {
+    down(e) { const [mx] = d3.pointer(e, s.node()); a = idx(mx); dragging = true; moved = false; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} },
+    move(e) { if (!dragging) return false; const [mx] = d3.pointer(e, s.node()); const b = idx(mx); if (b !== a) moved = true; if (moved) render(a, b); return moved; },
+    up() { if (dragging && !moved) clear(); dragging = false; }
+  };
+};
+
+const isAction = (r) => String(r.type).startsWith('Action');
+const zoneOf = (r) => r.type === 'Action CAC 40' ? 'France' : r.type === 'Action France' ? 'SBF' : r.type === 'Indice' ? 'Indice' : r.type === 'ETF' ? 'ETF' : !isAction(r) ? 'Macro' : r.zone === 'États-Unis' ? 'États-Unis' : ['Japon', 'Chine', 'Corée du Sud', 'Inde'].includes(r.zone) ? 'Asie' : 'Europe';
+const REF = (r) => r.zone === 'France' ? '^FCHI' : r.zone === 'États-Unis' ? '^GSPC' : r.zone === 'Japon' ? '^N225' : r.zone === 'Royaume-Uni' ? '^FTSE' : r.zone === 'Allemagne' ? '^GDAXI' : '^STOXX';
+const rows = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : null; };
+const symMemo = new WeakMap();
+const bySym = () => { const r = rows('valeurs'); if (!r) return new Map(); let m = symMemo.get(r); if (!m) { m = new Map(r.map((v) => [v.symbole, v])); symMemo.set(r, m); } return m; };
+const curSym = () => { const s = dash.params().valeur; return s || 'SU.PA'; };
+const srcOf = (sym) => (bySym().get(sym) || {}).serie || 'series_autres';
+const AL = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const decode = (x0, xd, xc) => {
+  if (!x0 || !xc) return [];
+  const cs = String(xc).split(','); let t = Date.parse(x0 + 'T00:00:00Z'); const out = [{t: new Date(t), c: +cs[0]}];
+  let i = 0, k = 1; const s = String(xd || '');
+  while (i < s.length && k < cs.length) {
+    let n; if (s[i] === '(') { const j = s.indexOf(')', i); n = +s.slice(i + 1, j); i = j + 1; } else { n = AL.indexOf(s[i]); i++; }
+    t += n * 864e5; out.push({t: new Date(t), c: +cs[k++]});
+  }
+  return out;
+};
+const decMemo = new WeakMap();
+const serieOf = (src, sym, kind) => {
+  const r = rows(src); if (!r) return null;
+  let m = decMemo.get(r); if (!m) { m = new Map(); decMemo.set(r, m); }
+  const key = sym + '|' + kind;
+  if (!m.has(key)) { const row = r.find((x) => x.symbole === sym); m.set(key, row ? decode(row[kind + '0'], row[kind + 'd'], row[kind + 'c']) : []); }
+  return m.get(key);
+};
+const fxRate = (dev) => {
+  const m = bySym(); const g = (s) => (m.get(s) || {}).cours;
+  if (!dev || dev === 'EUR') return 1;
+  if (dev === 'USD') return g('EURUSD=X') || null;
+  if (dev === 'GBp' || dev === 'GBX') { const v = g('EURGBP=X'); return v ? v * 100 : null; }
+  return g('EUR' + dev + '=X') || null;
+};
+const acct = (window.claude && claude.use)
+  ? Promise.all([claude.use('db'), claude.use('user')]).then(async ([db, user]) => { const uid = db && user ? await user.id() : null; return uid ? {db, uid} : null; }).catch(() => null)
+  : Promise.resolve(null);
+const userDoc = (name, onLoad) => {
+  let ref = null, timer = 0;
+  acct.then(async (a) => {
+    if (!a) { onLoad(null, false); return; }
+    ref = a.db.doc(`data/users/${a.uid}/${name}`);
+    try { const s = await ref.get(); onLoad(s.exists ? s.data() : null, true); } catch (_) { ref = null; onLoad(null, false); }
+  });
+  return {save(data) { if (!ref) return Promise.resolve(false); clearTimeout(timer); return new Promise((res) => { timer = setTimeout(() => ref.set(data).then(() => res(true)).catch(() => res(false)), 400); }); }, ready: () => !!ref};
+};
+const setHidden = (sel, v) => document.querySelectorAll(sel).forEach((n) => { n.hidden = v; });
+
+dash.calc('vue', {
+  title: 'Variation sur la période choisie',
+  description: 'Pour chaque instrument, la variation en % sur la période choisie en haut de la vue d\'ensemble.',
+  inputs: ['valeurs'],
+  fn: (valeurs) => {
+    const champ = {'1j': 'perf_1j', '1s': 'perf_1s', '1m': 'perf_1m', '3m': 'perf_3m', 'ytd': 'perf_ytd', '1a': 'perf_1a'}[dash.params().periode] || 'perf_1m';
+    return valeurs.map((v) => ({symbole: v.symbole, nom: v.nom, type: v.type, zone: v.zone, secteur: v.secteur, perf: v[champ] == null ? null : +v[champ]}));
+  }
+});
+dash.calc('largeur', {
+  title: 'Largeur du CAC 40',
+  description: 'Nombre de valeurs du CAC 40 en hausse sur la période choisie et nombre au-dessus de leur moyenne 200 jours.',
+  inputs: ['valeurs'],
+  fn: (valeurs) => {
+    const champ = {'1j': 'perf_1j', '1s': 'perf_1s', '1m': 'perf_1m', '3m': 'perf_3m', 'ytd': 'perf_ytd', '1a': 'perf_1a'}[dash.params().periode] || 'perf_1m';
+    const cac = valeurs.filter((v) => v.type === 'Action CAC 40' && v[champ] != null);
+    return [{n: cac.length, hausse: cac.filter((v) => v[champ] > 0).length, au_dessus_mm200: cac.filter((v) => v.ecart_mm200 > 0).length}];
+  }
+});
+dash.calc('secteurs', {
+  title: 'Variation moyenne par secteur du CAC 40',
+  description: 'Moyenne simple, en %, des variations des valeurs du CAC 40 de chaque secteur sur la période choisie.',
+  inputs: ['valeurs'],
+  fn: (valeurs) => {
+    const champ = {'1j': 'perf_1j', '1s': 'perf_1s', '1m': 'perf_1m', '3m': 'perf_3m', 'ytd': 'perf_ytd', '1a': 'perf_1a'}[dash.params().periode] || 'perf_1m';
+    const g = new Map();
+    valeurs.filter((v) => v.type === 'Action CAC 40' && v[champ] != null).forEach((v) => { if (!g.has(v.secteur)) g.set(v.secteur, []); g.get(v.secteur).push(+v[champ]); });
+    return [...g].map(([secteur, l]) => ({secteur, perf_moyenne: Math.round(l.reduce((a, b) => a + b, 0) / l.length * 100) / 100, valeurs: l.length})).sort((a, b) => b.perf_moyenne - a.perf_moyenne);
+  }
+});
+dash.calc('veille', {
+  title: 'Plus fortes hausses et baisses de la dernière séance',
+  description: 'Les cinq actions suivies qui ont le plus monté et le plus baissé lors de la dernière séance clôturée.',
+  inputs: ['valeurs'],
+  fn: (valeurs) => {
+    const a = valeurs.filter((v) => String(v.type).startsWith('Action') && v.perf_1j != null).sort((x, y) => y.perf_1j - x.perf_1j);
+    const pick = (l, sens) => l.map((v, i) => ({sens, rang: i + 1, symbole: v.symbole, nom: v.nom, perf_1j: v.perf_1j}));
+    return [...pick(a.slice(0, 5), 'hausse'), ...pick(a.slice(-5).reverse(), 'baisse')];
+  }
+});
+dash.calc('signaux', {
+  title: 'Signaux automatiques',
+  description: 'Actions classées selon trois règles : tendance haussière solide, leader en fort repli, valeur calme en hausse sur un an.',
+  inputs: ['valeurs'],
+  fn: (valeurs) => {
+    const a = valeurs.filter((v) => String(v.type).startsWith('Action') && v.volatilite_3m != null && v.ecart_mm200 != null);
+    const out = [];
+    a.filter((v) => v.ecart_mm200 > 0 && v.perf_3m > 0 && v.ecart_haut52 > -8 && v.volatilite_3m < 35).sort((x, y) => y.perf_3m - x.perf_3m).slice(0, 8)
+      .forEach((v) => out.push({signal: 'Tendance haussière solide', symbole: v.symbole, nom: v.nom, valeur: v.perf_3m, mesure: 'sur 3 mois'}));
+    a.filter((v) => v.ecart_haut52 < -25 && v.volatilite_3m < 45).sort((x, y) => x.ecart_haut52 - y.ecart_haut52).slice(0, 8)
+      .forEach((v) => out.push({signal: 'Leader en fort repli', symbole: v.symbole, nom: v.nom, valeur: v.ecart_haut52, mesure: 'sous son plus haut'}));
+    a.filter((v) => v.volatilite_3m < 22 && v.perf_1a > 0 && v.ecart_mm200 > 0).sort((x, y) => x.volatilite_3m - y.volatilite_3m).slice(0, 8)
+      .forEach((v) => out.push({signal: 'Calme et en hausse sur un an', symbole: v.symbole, nom: v.nom, valeur: v.perf_1a, mesure: 'sur un an'}));
+    return out;
+  }
+});
+
+/* ---------- navigation ---------- */
+const TABS = ['apercu', 'fiche', 'liste', 'idees', 'portefeuille', 'actus', 'apprendre', 'claude'];
+const showTab = (id) => {
+  if (!TABS.includes(id)) id = 'apercu';
+  TABS.forEach((t) => document.querySelectorAll('#' + t).forEach((s) => { s.hidden = t !== id; }));
+  document.querySelectorAll('#onglets button').forEach((b) => { if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  dash.setLink(id);
+};
+const openFiche = (sym) => { dash.setParams({valeur: sym}); showTab('fiche'); document.querySelectorAll('#entete').forEach((h) => h.scrollIntoView({block: 'start', behavior: 'smooth'})); };
+window.mxOpenFiche = openFiche;
+document.querySelectorAll('#onglets button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+showTab((location.hash || '').slice(1));
+window.addEventListener('hashchange', () => showTab((location.hash || '').slice(1)));
+const symButton = (cls, sym, label) => { const b = el$('button', cls, label); b.type = 'button'; b.onclick = () => openFiche(sym); return b; };
+
+/* ---------- recherche ---------- */
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+let query = '', hit = 0;
+const matchesFor = (raw) => {
+  const q = norm(String(raw || '').trim()); const l = rows('valeurs') || [];
+  if (!q) return [];
+  return l.map((r) => { const n = norm(r.nom), s = norm(r.symbole); const sc = n.startsWith(q) || s.startsWith(q) ? 0 : n.includes(' ' + q) ? 1 : (n.includes(q) || s.includes(q) || norm(r.secteur).includes(q)) ? 2 : 9; return [sc, r]; })
+    .filter(([sc, r]) => sc < 9 && r.type !== 'Taux de change').sort((a, b) => a[0] - b[0] || a[1].nom.localeCompare(b[1].nom, 'fr')).slice(0, 8).map(([, r]) => r);
+};
+const matches = () => matchesFor(query);
+dash.draw('results', (el) => {
+  const m = matches();
+  if (!query.trim()) { el.replaceChildren(); return; }
+  if (!m.length) { el.replaceChildren(el$('div', 'mx-muted', 'Aucune valeur suivie ne correspond. Demandez à Claude de l\'ajouter.')); return; }
+  el.replaceChildren(...m.map((r, i) => {
+    const b = el$('button', i === hit ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'option');
+    b.append(el$('span', null, r.nom), el$('span', 'mx-num ' + tone(r.perf_1j), sgn(r.perf_1j, f2) + ' %'), el$('small', null, `${r.symbole} · ${r.type === 'Action CAC 40' ? 'CAC 40' : r.type} · ${r.secteur}`), el$('small', 'mx-num', fpx(r.cours) + ' ' + (r.devise || '')));
+    b.onmousedown = (e) => e.preventDefault();
+    b.onclick = () => { closeSearch(); openFiche(r.symbole); };
+    return b;
+  }));
+});
+const closeSearch = () => { document.querySelectorAll('#resultats').forEach((r) => { r.hidden = true; }); document.querySelectorAll('#recherche').forEach((i) => { i.value = ''; }); query = ''; };
+document.querySelectorAll('#recherche').forEach((inp) => {
+  inp.addEventListener('input', () => { query = inp.value; hit = 0; document.querySelectorAll('#resultats').forEach((r) => { r.hidden = !query.trim(); }); dash.draw('results'); });
+  inp.addEventListener('keydown', (e) => {
+    const m = matches();
+    if (e.key === 'ArrowDown') { e.preventDefault(); hit = Math.min(hit + 1, m.length - 1); dash.draw('results'); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); hit = Math.max(hit - 1, 0); dash.draw('results'); }
+    else if (e.key === 'Enter' && m[hit]) { e.preventDefault(); const s = m[hit].symbole; closeSearch(); inp.blur(); openFiche(s); }
+    else if (e.key === 'Escape') { closeSearch(); }
+  });
+  inp.addEventListener('blur', () => setTimeout(() => document.querySelectorAll('#resultats').forEach((r) => { r.hidden = true; }), 150));
+  inp.addEventListener('focus', () => { if (inp.value.trim()) document.querySelectorAll('#resultats').forEach((r) => { r.hidden = false; }); });
+});
+
+/* ---------- textes simples ---------- */
+const txt = (name, src, pick) => dash.draw(name, (el) => {
+  const d = dash.data(src);
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  el.textContent = d.status === 'ok' && d.data && d.data.length ? pick(d.data) : '—';
+});
+txt('date', 'valeurs', (r) => { const c = r.find((v) => v.symbole === '^FCHI'); return c ? jour(parseD(c.date)) : '—'; });
+dash.draw('lede-per', (el) => { el.textContent = LIB[per()]; });
+txt('lede-hausse', 'largeur', (r) => String(r[0].hausse));
+txt('lede-n', 'largeur', (r) => String(r[0].n));
+txt('lede-mm', 'largeur', (r) => String(r[0].au_dessus_mm200));
+
+/* ---------- vue d'ensemble ---------- */
+const tilesFor = (filter) => (el) => {
+  const d = dash.data('valeurs'), v = dash.data('vue');
+  if (d.status !== 'ok' || v.status !== 'ok') { fail(el, d.status !== 'ok' ? d : v, 'Ce bloc'); return; }
+  const pv = new Map(v.data.map((x) => [x.symbole, x.perf]));
+  el.replaceChildren(...d.data.filter(filter).map((r) => {
+    const t = el$('button', 'mx-tile'); t.type = 'button'; t.onclick = () => openFiche(r.symbole);
+    t.append(el$('div', 'k', r.nom), mark(el$('div', 'v', fpx(r.cours) + (r.symbole === '^TNX' ? ' %' : '')), 'valeurs', 'cours', r.symbole), mark(el$('div', 's ' + tone(pv.get(r.symbole)), sgn(pv.get(r.symbole), f2) + ' %'), 'vue', 'perf', r.symbole));
+    return t;
+  }));
+};
+dash.draw('idx-tiles', tilesFor((r) => r.type === 'Indice'));
+dash.draw('macro-tiles', tilesFor((r) => r.type === 'Matière, taux ou devise' || r.type === 'ETF'));
+
+const IDX = ['^FCHI', '^STOXX50E', '^STOXX', '^GDAXI', '^FTSE', '^GSPC', '^IXIC', '^N225'];
+const colorOf = (s) => s === '^FCHI' ? dash.colors[0] : dash.colors[(IDX.indexOf(s) % (dash.colors.length - 1)) + 1];
+let focusIdx = null;
+dash.draw('lines', (el) => {
+  const d = dash.data('indices');
+  if (d.status !== 'ok') { fail(el, d, 'Le graphique des indices'); return; }
+  el.replaceChildren();
+  const names = bySym();
+  const nb = {'1j': 1, '1s': 5, '1m': 21, '3m': 63, '1a': 252}[per()];
+  const sr = IDX.map((s) => {
+    const row = d.data.find((x) => x.symbole === s); const r = row ? decode(row.d0, row.dd, row.dc) : []; if (r.length < 2) return null;
+    const base = nb ? r[Math.max(0, r.length - 1 - nb)] : ([...r].reverse().find((x) => x.t.getUTCFullYear() < r[r.length - 1].t.getUTCFullYear()) || r[0]);
+    return {s, n: (names.get(s) || {}).nom || s, pts: r.filter((x) => +x.t >= +base.t).map((x) => ({t: x.t, v: x.c / base.c * 100}))};
+  }).filter((x) => x && x.pts.length > 1);
+  if (!sr.length) return;
+  const W = el.clientWidth, H = 300, m = {l: 40, r: W < 520 ? 12 : 104, t: 12, b: 26};
+  const all = sr.flatMap((x) => x.pts);
+  const x = d3.scaleUtc().domain(d3.extent(all, (p) => p.t)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(all, (p) => p.v)).nice().range([H - m.b, m.t]);
+  const s = d3.select(el).append('svg').attr('height', H).attr('role', 'img').attr('aria-label', `Évolution de ${sr.length} indices sur ${LIB[per()]}, base 100`);
+  s.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r))).call(axisStyle).call((g) => g.select('.domain').remove());
+  const span = (x.domain()[1] - x.domain()[0]) / 864e5;
+  s.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 90))).tickSize(0).tickPadding(8)
+    .tickFormat((t) => span < 40 ? `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]}` : t.getUTCMonth() === 0 ? String(t.getUTCFullYear()) : MOIS[t.getUTCMonth()])).call(axisStyle);
+  s.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)');
+  const line = d3.line().x((p) => x(p.t)).y((p) => y(p.v));
+  const lead = focusIdx || '^FCHI';
+  [...sr].sort((a, b) => (a.s === lead) - (b.s === lead)).forEach((q) => {
+    const on = q.s === lead;
+    s.append('path').datum(q.pts).attr('d', line).style('fill', 'none').style('stroke', colorOf(q.s)).style('stroke-width', on ? 2.6 : 1.3).style('opacity', focusIdx && !on ? .25 : on ? 1 : .75);
+  });
+  if (m.r > 40) {
+    const labs = sr.map((q) => ({s: q.s, n: q.n, y: y(q.pts[q.pts.length - 1].v), v: q.pts[q.pts.length - 1].v})).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + 14);
+    labs.forEach((l) => s.append('text').attr('x', W - m.r + 6).attr('y', l.y + 4).style('font-weight', l.s === lead ? 600 : 400).text(`${l.n} ${sgn(l.v - 100)}`));
+  }
+  const tip = d3.select(el).append('div').attr('class', 'mx-tip').style('display', 'none');
+  const guide = s.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+  const ref = sr.find((q) => q.s === '^FCHI') || sr[0];
+  const bis = d3.bisector((p) => p.t).center;
+  const meas = attachMeasure(el, s, {x, y, m, W, H, mode: 'multi', longDates: span > 300, list: sr.map((q) => ({n: q.n, main: q.s === lead, pts: q.pts.map((p) => ({t: p.t, c: p.v}))}))});
+  s.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent').style('cursor', 'crosshair').style('touch-action', 'pan-y')
+    .on('pointerdown', (e) => meas.down(e)).on('pointerup pointercancel', (e) => meas.up(e))
+    .on('pointermove', (e) => {
+      if (meas.move(e)) { guide.style('display', 'none'); tip.style('display', 'none'); return; }
+      const [mx] = d3.pointer(e); const p0 = ref.pts[bis(ref.pts, x.invert(mx))]; if (!p0) return;
+      guide.style('display', null).attr('x1', x(p0.t)).attr('x2', x(p0.t));
+      const ls = sr.map((q) => ({n: q.n, v: q.pts[bis(q.pts, p0.t)].v})).sort((a, b) => b.v - a.v);
+      tip.style('display', null).style('left', Math.min(Math.max(x(p0.t) + 12, 0), W - 180) + 'px').style('top', m.t + 'px');
+      tip.selectAll('div').data([{n: jour(p0.t), v: null}, ...ls]).join('div').text((r) => r.v == null ? r.n : `${r.n} : ${sgn(r.v - 100)} %`).style('font-weight', (r) => r.v == null ? 600 : 400);
+    })
+    .on('pointerleave', () => { guide.style('display', 'none'); tip.style('display', 'none'); });
+});
+dash.draw('legend', (el) => {
+  const names = bySym();
+  if (!names.size) { el.replaceChildren(); return; }
+  el.replaceChildren(...IDX.filter((s) => names.has(s)).map((s) => {
+    const b = el$('span'); const i = el$('i'); i.style.background = colorOf(s); b.append(i, names.get(s).nom);
+    b.style.fontWeight = s === focusIdx ? '600' : '400'; b.tabIndex = 0; b.setAttribute('role', 'button');
+    const pick = () => { focusIdx = focusIdx === s ? null : s; dash.draw('lines'); dash.draw('legend'); };
+    b.onclick = pick; b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    return b;
+  }));
+});
+dash.draw('sect-bars', (el) => {
+  const d = dash.data('secteurs');
+  if (d.status !== 'ok') { fail(el, d, 'Le graphique des secteurs'); return; }
+  const max = d3.max(d.data, (r) => Math.abs(r.perf_moyenne)) || 1;
+  el.replaceChildren(...d.data.map((r) => {
+    const row = el$('div', 'mx-brow'); const lab = el$('div', null, r.secteur); lab.append(el$('span', 'mx-muted', ` · ${r.valeurs}`));
+    const tr = el$('div', 'mx-btrack'); const bar = el$('i'); const w = Math.abs(r.perf_moyenne) / max * 50;
+    bar.style.width = w + '%'; bar.style.left = r.perf_moyenne >= 0 ? '50%' : (50 - w) + '%'; bar.style.background = r.perf_moyenne >= 0 ? 'var(--color-ok)' : 'var(--color-bad)'; tr.append(bar);
+    const v = el$('div', 'mx-num ' + tone(r.perf_moyenne), sgn(r.perf_moyenne, f2) + ' %'); v.dataset.source = 'secteurs'; v.dataset.field = 'perf_moyenne'; v.dataset.where = 'secteur=' + encodeURIComponent(r.secteur);
+    row.append(lab, tr, v); return row;
+  }));
+});
+dash.draw('heat', (el) => {
+  const d = dash.data('vue');
+  if (d.status !== 'ok') { fail(el, d, 'La carte'); return; }
+  let z = 'France'; document.querySelectorAll('#carte-zone').forEach((s) => { z = s.value; });
+  const l = d.data.filter((r) => isAction(r) && r.perf != null && zoneOf(r) === z);
+  const max = Math.max(2, d3.quantile(l.map((r) => Math.abs(r.perf)).sort(d3.ascending), 0.9) || 2);
+  el.replaceChildren(...d3.groups(l, (r) => r.secteur).sort((a, b) => b[1].length - a[1].length).map(([sect, list]) => {
+    const g = el$('div'); g.append(el$('h3', null, `${sect} · ${list.length}`)); const tiles = el$('div', 'mx-heatgrid');
+    list.sort((a, b) => b.perf - a.perf).forEach((r) => {
+      const t = symButton('mx-heat', r.symbole); t.textContent = ''; t.style.background = heatBg(r.perf, max);
+      if (r.symbole === 'SU.PA') t.style.borderColor = 'var(--color-fg)';
+      t.append(el$('span', null, r.nom), mark(el$('b', null, sgn(r.perf) + ' %'), 'vue', 'perf', r.symbole)); tiles.append(t);
+    });
+    g.append(tiles); return g;
+  }));
+});
+document.querySelectorAll('#carte-zone').forEach((s) => s.addEventListener('change', () => dash.draw('heat')));
+document.querySelectorAll('#periodes button').forEach((b) => b.addEventListener('click', () => dash.setParams({periode: b.dataset.p})));
+
+/* ---------- fiche valeur ---------- */
+const axFmt = new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2});
+const axf = (t) => Math.abs(t) >= 100 ? f0.format(t) : axFmt.format(t);
+const devSym = (r) => r.symbole === '^TNX' ? ' %' : r.devise === 'EUR' ? ' €' : r.devise === 'USD' ? ' $' : r.devise === 'GBp' ? ' p' : r.devise ? ' ' + r.devise : '';
+dash.draw('f-head', (el) => {
+  const d = dash.data('valeurs');
+  if (d.status !== 'ok') { fail(el, d, 'La fiche'); return; }
+  const r = bySym().get(curSym());
+  if (!r) { el.textContent = 'Valeur introuvable : utilisez la recherche.'; return; }
+  const box = el$('div', 'mx-fhead'); const left = el$('div');
+  left.append(el$('h2', null, r.nom), el$('p', 'mx-muted', `${r.symbole} · ${r.type === 'Action CAC 40' ? 'Action du CAC 40' : r.type} · ${r.zone} · ${r.secteur}`));
+  const right = el$('div'); right.style.textAlign = 'right';
+  const px = mark(el$('div', 'px', fpx(r.cours) + devSym(r)), 'valeurs', 'cours', r.symbole);
+  const ch = el$('div', 'mx-num'); ch.append(mark(el$('span', tone(r.perf_1j), sgn(r.perf_1j, f2) + ' %'), 'valeurs', 'perf_1j', r.symbole), el$('span', 'mx-muted', ` lors de la séance du ${jour(parseD(r.date))}`));
+  right.append(px, ch); box.append(left, right); el.replaceChildren(box);
+});
+dash.draw('f-anom', (el) => {
+  const r = bySym().get(curSym());
+  if (!r || !r.anomalies) { el.replaceChildren(); return; }
+  el.replaceChildren(el$('b', null, 'Données à vérifier. '), document.createTextNode(`Variations inhabituelles repérées dans l'historique : ${r.anomalies}. Il peut s'agir d'un vrai mouvement, d'une division d'actions ou d'une erreur de la source ; les variations qui incluent ces dates sont à prendre avec précaution.`));
+});
+dash.draw('f-tiles', (el) => {
+  const r = bySym().get(curSym());
+  if (!r) { el.replaceChildren(); return; }
+  const T = [['perf_1s', '1 semaine'], ['perf_1m', '1 mois'], ['perf_3m', '3 mois'], ['perf_ytd', 'Depuis janvier'], ['perf_1a', '1 an'], ['ecart_haut52', 'Sous le plus haut d\'un an'], ['ecart_mm50', 'vs moyenne 50 jours'], ['ecart_mm200', 'vs moyenne 200 jours'], ['volatilite_3m', 'Volatilité 3 mois']];
+  el.replaceChildren(...T.map(([k, lab]) => {
+    const t = el$('div', 'mx-tile'); t.style.cursor = 'default';
+    const v = r[k]; const vol = k === 'volatilite_3m';
+    t.append(el$('div', 'k', lab), mark(el$('div', 'v ' + (vol ? '' : tone(v)), (vol ? (v == null ? '—' : f1.format(v)) : sgn(v, f2)) + ' %'), 'valeurs', k, r.symbole));
+    return t;
+  }));
+});
+
+let fRange = '1a';
+const cmp = [];
+const RANGE = {'1m': ['d', 1], '3m': ['d', 3], '6m': ['d', 6], '1a': ['d', 12], '2a': ['d', 24], '5a': ['w', 60], 'max': ['m', 0]};
+const rolling = (arr, n) => { const out = new Array(arr.length).fill(null); let s = 0; for (let i = 0; i < arr.length; i++) { s += arr[i].c; if (i >= n) s -= arr[i - n].c; if (i >= n - 1) out[i] = s / n; } return out; };
+dash.draw('f-chart', (el) => {
+  const r = bySym().get(curSym());
+  if (!r) { el.replaceChildren(); return; }
+  const [kind, back] = RANGE[fRange];
+  const refSym = r.type === 'Indice' || !isAction(r) ? null : REF(r);
+  const syms = [r.symbole, ...cmp.filter((s) => s !== r.symbole)];
+  const need = [...new Set([...syms.map(srcOf), ...(refSym ? ['series_autres'] : [])])];
+  for (const s of need) { const d = dash.data(s); if (d.status !== 'ok') { fail(el, d, 'Le graphique'); return; } }
+  el.replaceChildren();
+  const all = serieOf(srcOf(r.symbole), r.symbole, kind) || [];
+  if (all.length < 2) { el.textContent = 'Pas d\'historique pour cette valeur sur cette durée.'; return; }
+  const last = all[all.length - 1].t;
+  const start = back ? Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - back, last.getUTCDate()) : -Infinity;
+  const pts = all.filter((p) => +p.t >= start);
+  const names = bySym();
+  const W = el.clientWidth, H = 320, m = {l: 54, r: 16, t: W < 600 ? 40 : 26, b: 26};
+  const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p.t)).range([m.l, W - m.r]);
+  const span = (x.domain()[1] - x.domain()[0]) / 864e5;
+  const s = d3.select(el).append('svg').attr('height', H).attr('role', 'img');
+  const xAxis = () => s.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l - m.r) / 90))).tickSize(0).tickPadding(8)
+    .tickFormat((t) => span > 800 ? String(t.getUTCFullYear()) : span < 40 ? `${t.getUTCDate()} ${MOIS[t.getUTCMonth()]}` : t.getUTCMonth() === 0 ? `${MOIS[0]} ${t.getUTCFullYear()}` : MOIS[t.getUTCMonth()])).call(axisStyle);
+  const tip = d3.select(el).append('div').attr('class', 'mx-tip').style('display', 'none');
+  const bis = d3.bisector((p) => p.t).center;
+  const overlay = (meas, onMove, onLeave) => s.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent').style('cursor', 'crosshair').style('touch-action', 'pan-y')
+    .on('pointerdown', (e) => meas.down(e)).on('pointerup pointercancel', (e) => meas.up(e))
+    .on('pointermove', (e) => { if (meas.move(e)) { onLeave(); return; } onMove(e); })
+    .on('pointerleave', onLeave);
+
+  if (syms.length > 1) {
+    const list = syms.map((sym, i) => {
+      const a = (serieOf(srcOf(sym), sym, kind) || []).filter((p) => +p.t >= +pts[0].t);
+      if (a.length < 2) return null;
+      return {sym, n: (names.get(sym) || {}).nom || sym, col: i === 0 ? dash.colors[0] : dash.colors[i % dash.colors.length], pts: a.map((p) => ({t: p.t, c: p.c / a[0].c * 100}))};
+    }).filter(Boolean);
+    s.attr('aria-label', `Comparaison en base 100 de ${list.map((q) => q.n).join(', ')}`);
+    const y = d3.scaleLinear().domain(d3.extent(list.flatMap((q) => q.pts), (p) => p.c)).nice().range([H - m.b, m.t]);
+    s.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r))).call(axisStyle).call((g) => g.select('.domain').remove());
+    xAxis();
+    s.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)');
+    list.slice().reverse().forEach((q, k) => s.append('path').datum(q.pts).attr('d', d3.line().x((p) => x(p.t)).y((p) => y(p.c))).style('fill', 'none').style('stroke', q.col).style('stroke-width', q.sym === r.symbole ? 2.4 : 1.6));
+    const lg = s.append('text').attr('x', m.l).attr('y', 14);
+    list.forEach((q, i) => { lg.append('tspan').text((i ? '   ' : '') + '■ ').style('fill', q.col); lg.append('tspan').text(`${q.n} ${sgn(q.pts[q.pts.length - 1].c - 100)} %`).style('font-weight', i ? 400 : 600); });
+    const meas = attachMeasure(el, s, {x, y, m, W, H, mode: 'multi', longDates: span > 300, list: list.map((q, i) => ({n: q.n, main: i === 0, pts: q.pts}))});
+    const guide = s.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+    overlay(meas, (e) => {
+      const [mx] = d3.pointer(e); const p0 = list[0].pts[bis(list[0].pts, x.invert(mx))]; if (!p0) return;
+      guide.style('display', null).attr('x1', x(p0.t)).attr('x2', x(p0.t));
+      tip.style('display', null).style('left', Math.min(Math.max(x(p0.t) + 12, 0), W - 200) + 'px').style('top', m.t + 'px');
+      tip.selectAll('div').data([{n: jour(p0.t)}, ...list.map((q) => ({n: q.n, v: q.pts[bis(q.pts, p0.t)].c}))]).join('div').text((q) => q.v == null ? q.n : `${q.n} : ${sgn(q.v - 100)} %`);
+    }, () => { guide.style('display', 'none'); tip.style('display', 'none'); });
+    return;
+  }
+
+  let refPts = [];
+  if (refSym) { const rs = (serieOf('series_autres', refSym, kind) || []).filter((p) => +p.t >= +pts[0].t); if (rs.length > 1) refPts = rs.map((p) => ({t: p.t, c: p.c / rs[0].c * pts[0].c})); }
+  let mm50 = [], mm200 = [];
+  const showMM = kind === 'd' && document.querySelector('#f-mm') && document.querySelector('#f-mm').checked;
+  if (showMM) {
+    const a50 = rolling(all, 50), a200 = rolling(all, 200);
+    all.forEach((p, i) => { if (+p.t >= +pts[0].t) { if (a50[i] != null) mm50.push({t: p.t, c: a50[i]}); if (a200[i] != null) mm200.push({t: p.t, c: a200[i]}); } });
+  }
+  const log = kind === 'm' && d3.min(pts, (p) => p.c) > 0;
+  const ext = d3.extent([...pts, ...refPts, ...mm50, ...mm200], (p) => p.c);
+  const y = (log ? d3.scaleLog().domain([ext[0] * 0.95, ext[1] * 1.05]) : d3.scaleLinear().domain(ext).nice()).range([H - m.b, m.t]);
+  s.attr('aria-label', `Cours de ${r.nom} de ${jour(pts[0].t)} à ${jour(pts[pts.length - 1].t)}`);
+  s.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5, log ? '~s' : undefined).tickSize(-(W - m.l - m.r)).tickFormat(axf)).call(axisStyle).call((g) => g.select('.domain').remove());
+  xAxis();
+  const gid = 'mx-g-' + Math.round(Math.random() * 1e6);
+  const lgr = s.append('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  lgr.append('stop').attr('offset', '0%').style('stop-color', dash.colors[0]).style('stop-opacity', .2); lgr.append('stop').attr('offset', '100%').style('stop-color', dash.colors[0]).style('stop-opacity', 0);
+  const line = d3.line().x((p) => x(p.t)).y((p) => y(p.c));
+  s.append('path').datum(pts).attr('d', d3.area().x((p) => x(p.t)).y0(H - m.b).y1((p) => y(p.c))).style('fill', `url(#${gid})`);
+  if (refPts.length) s.append('path').datum(refPts).attr('d', line).style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+  if (mm200.length) s.append('path').datum(mm200).attr('d', line).style('fill', 'none').style('stroke', dash.colors[2 % dash.colors.length]).style('stroke-width', 1.3);
+  if (mm50.length) s.append('path').datum(mm50).attr('d', line).style('fill', 'none').style('stroke', dash.colors[1 % dash.colors.length]).style('stroke-width', 1.3);
+  s.append('path').datum(pts).attr('d', line).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2);
+  const chg = (pts[pts.length - 1].c / pts[0].c - 1) * 100;
+  const refChg = refPts.length ? (refPts[refPts.length - 1].c / refPts[0].c - 1) * 100 : null;
+  const lg = s.append('text').attr('x', m.l).attr('y', 14);
+  lg.append('tspan').text(`${r.nom} ${sgn(chg)} %`).style('font-weight', 600);
+  if (refChg != null) lg.append('tspan').text(`   ·   ${(names.get(refSym) || {}).nom || refSym} ${sgn(refChg)} %`);
+  const lg2 = W < 600 ? s.append('text').attr('x', m.l).attr('y', 30) : lg;
+  if (mm50.length) { lg2.append('tspan').text(W < 600 ? '■ ' : '   ■ ').style('fill', dash.colors[1 % dash.colors.length]); lg2.append('tspan').text('MM50'); }
+  if (mm200.length) { lg2.append('tspan').text('  ■ ').style('fill', dash.colors[2 % dash.colors.length]); lg2.append('tspan').text('MM200'); }
+  const cross = s.append('g').style('display', 'none'); cross.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+  const dot = cross.append('circle').attr('r', 4).style('fill', dash.colors[0]);
+  const unit = r.symbole === '^TNX' ? 'pt' : devSym(r).trim();
+  const meas = attachMeasure(el, s, {x, y, m, W, H, mode: 'single', unit, longDates: span > 300, list: [{n: r.nom, main: true, pts}], ref: refPts.length ? {n: (names.get(refSym) || {}).nom || refSym, pts: refPts} : null});
+  overlay(meas, (e) => {
+    const [mx] = d3.pointer(e); const p = pts[bis(pts, x.invert(mx))]; if (!p) return;
+    cross.style('display', null); cross.select('line').attr('x1', x(p.t)).attr('x2', x(p.t)); dot.attr('cx', x(p.t)).attr('cy', y(p.c));
+    const a = mm50.length ? mm50[bis(mm50, p.t)] : null, b = mm200.length ? mm200[bis(mm200, p.t)] : null;
+    tip.style('display', null).style('left', Math.min(Math.max(x(p.t) - 70, 0), W - 200) + 'px').style('top', Math.max(y(p.c) - 50, 0) + 'px')
+      .text(`${jour(p.t)} · ${fpx(p.c)}` + (a ? ` · MM50 ${fpx(a.c)}` : '') + (b ? ` · MM200 ${fpx(b.c)}` : ''));
+  }, () => { cross.style('display', 'none'); tip.style('display', 'none'); });
+});
+document.querySelectorAll('#f-periodes button').forEach((b) => b.addEventListener('click', () => {
+  fRange = b.dataset.r; document.querySelectorAll('#f-periodes button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); dash.draw('f-chart');
+}));
+document.querySelectorAll('#f-mm').forEach((c) => c.addEventListener('change', () => dash.draw('f-chart')));
+
+/* comparaison */
+let cmpQ = '';
+dash.draw('cmp-results', (el) => {
+  const l = matchesFor(cmpQ).filter((r) => r.symbole !== curSym() && !cmp.includes(r.symbole)).slice(0, 6);
+  if (!cmpQ.trim()) { el.replaceChildren(); return; }
+  el.replaceChildren(...(l.length ? l.map((r) => { const b = el$('button'); b.type = 'button'; b.append(el$('span', null, r.nom), el$('small', null, r.symbole)); b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { if (cmp.length < 3) cmp.push(r.symbole); cmpQ = ''; document.querySelectorAll('#cmp-q').forEach((i) => { i.value = ''; }); setHidden('#cmp-res', true); dash.draw('cmp-chips'); dash.draw('f-chart'); }; return b; }) : [el$('div', 'mx-muted', 'Aucune valeur trouvée.')]));
+});
+dash.draw('cmp-chips', (el) => {
+  const m = bySym();
+  el.replaceChildren(...cmp.map((s) => { const b = el$('button', 'mx-chip', `${(m.get(s) || {}).nom || s} ✕`); b.type = 'button'; b.setAttribute('aria-label', `Retirer ${(m.get(s) || {}).nom || s} de la comparaison`); b.onclick = () => { cmp.splice(cmp.indexOf(s), 1); dash.draw('cmp-chips'); dash.draw('f-chart'); }; return b; }));
+});
+document.querySelectorAll('#cmp-q').forEach((inp) => {
+  inp.addEventListener('input', () => { cmpQ = inp.value; setHidden('#cmp-res', !cmpQ.trim()); dash.draw('cmp-results'); });
+  inp.addEventListener('blur', () => setTimeout(() => setHidden('#cmp-res', true), 150));
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { inp.value = ''; cmpQ = ''; setHidden('#cmp-res', true); } });
+});
+
+/* simulateur */
+const numIn = (id, def) => { const e = document.getElementById(id); const v = e ? parseFloat(e.value) : NaN; return Number.isFinite(v) ? v : def; };
+dash.draw('f-sim', (el) => {
+  const r = bySym().get(curSym());
+  if (!r) { el.replaceChildren(); return; }
+  const fx = fxRate(r.devise);
+  if (!isAction(r) && r.type !== 'ETF') { el.replaceChildren(el$('p', 'mx-muted', 'Le simulateur sert aux actions et aux ETF.')); return; }
+  if (!fx) { el.replaceChildren(el$('p', 'mx-muted', 'Taux de change indisponible pour cette devise.')); return; }
+  const montant = numIn('sim-montant', 10000), tr = Math.max(1, Math.round(numIn('sim-tranches', 3))), frais = numIn('sim-frais', 2), ans = Math.max(1, numIn('sim-ans', 5)), div = numIn('sim-div', 2) / 100;
+  const prixEur = r.cours / fx;
+  const n = Math.max(0, Math.floor((montant - frais * tr) / prixEur));
+  const investi = n * prixEur + frais * tr;
+  const sc = [['Pessimiste', numIn('sim-pess', -5)], ['Central', numIn('sim-cent', 6)], ['Optimiste', numIn('sim-opti', 12)]].map(([k, g]) => {
+    const prixFin = prixEur * Math.pow(1 + g / 100, ans);
+    let dv = 0; for (let a = 1; a <= ans; a++) dv += n * prixEur * Math.pow(1 + g / 100, a - 1) * div;
+    const valeur = n * prixFin + dv - frais; return {k, g, prixFin: prixFin * fx, valeur, gain: valeur - investi};
+  });
+  const eur = (v) => f0.format(Math.round(v)) + ' €';
+  const intro = el$('p', null, `${n} titre${n > 1 ? 's' : ''} à ${fpx(r.cours)}${devSym(r)}${r.devise !== 'EUR' ? ` (${f2.format(prixEur)} €)` : ''}, soit ${eur(investi)} frais compris, en ${tr} tranche${tr > 1 ? 's' : ''} de ${eur(montant / tr)}. Après ${ans} an${ans > 1 ? 's' : ''} :`);
+  const max = Math.max(investi, ...sc.map((x) => x.valeur)) * 1.05 || 1;
+  const rowsEl = sc.map((x) => {
+    const row = el$('div', 'mx-srow'); const a = el$('div'); a.append(el$('b', null, x.k), el$('div', 'mx-muted', `${sgn(x.g)} %/an · cours ${fpx(x.prixFin)}${devSym(r)}`));
+    const bar = el$('div', 'mx-sbar'); const fill = el$('i'); fill.style.width = (x.valeur / max * 100) + '%'; fill.style.background = x.gain >= 0 ? 'var(--color-ok)' : 'var(--color-bad)';
+    const mk = el$('b'); mk.style.left = (investi / max * 100) + '%'; bar.append(fill, mk);
+    const v = el$('div', 'mx-num'); v.append(el$('b', null, eur(x.valeur)), el$('div', tone(x.gain), `${x.gain >= 0 ? '+' : '−'}${eur(Math.abs(x.gain))}`));
+    row.append(a, bar, v); return row;
+  });
+  el.replaceChildren(intro, ...rowsEl, el$('p', 'mx-muted', 'Le trait noir marque la somme investie. Pour une valeur étrangère, le risque de change s\'ajoute.'));
+});
+document.querySelectorAll('#sim-form input').forEach((i) => i.addEventListener('input', () => dash.draw('f-sim')));
+document.querySelectorAll('#sim-form').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
+
+/* alertes */
+let alertes = [];
+const alStore = userDoc('alertes', (data, ok) => { if (data && Array.isArray(data.items)) alertes = data.items.filter((a) => a && a.symbole && Number.isFinite(+a.seuil)); setHidden('#al-off', ok); dash.draw('f-alerts'); dash.draw('pd-alertes'); });
+const saveAlertes = () => alStore.save({items: alertes});
+const alStatus = (a, m) => { const r = m.get(a.symbole); if (!r) return null; const hit = a.sens === 'sous' ? r.cours < a.seuil : r.cours > a.seuil; return {r, hit, dist: (a.seuil / r.cours - 1) * 100}; };
+const alLabel = (a, r) => `${a.sens === 'sous' ? 'passe sous' : 'passe au-dessus de'} ${fpx(a.seuil)}${r ? devSym(r) : ''}`;
+dash.draw('f-alerts', (el) => {
+  const m = bySym(); const mine = alertes.filter((a) => a.symbole === curSym());
+  const r = m.get(curSym());
+  document.querySelectorAll('#al-seuil').forEach((i) => { if (r) i.placeholder = `ex. ${fpx(r.cours)}`; });
+  if (!mine.length) { el.replaceChildren(el$('p', 'mx-muted', 'Aucune alerte sur cette valeur.')); return; }
+  el.replaceChildren(...mine.map((a) => {
+    const st = alStatus(a, m); const row = el$('div', 'mx-pdrow');
+    const t = el$('span', null, `${st && st.hit ? 'Déclenchée : ' : ''}${alLabel(a, st && st.r)}${st && !st.hit ? ` (à ${f1.format(Math.abs(st.dist))} %)` : ''}`); if (st && st.hit) t.className = 'mx-hit';
+    const del = el$('button', 'mx-linkbtn', 'Supprimer'); del.type = 'button'; del.onclick = () => { alertes = alertes.filter((x) => x !== a); saveAlertes(); dash.draw('f-alerts'); dash.draw('pd-alertes'); };
+    row.append(t, del); return row;
+  }));
+});
+document.querySelectorAll('#al-form').forEach((f) => f.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const seuil = numIn('al-seuil', NaN); let sens = 'sous'; document.querySelectorAll('#al-sens').forEach((s) => { sens = s.value; });
+  if (!Number.isFinite(seuil) || seuil <= 0) return;
+  alertes.push({symbole: curSym(), sens, seuil, cree: new Date().toISOString().slice(0, 10)});
+  document.querySelectorAll('#al-seuil').forEach((i) => { i.value = ''; });
+  saveAlertes(); dash.draw('f-alerts'); dash.draw('pd-alertes');
+}));
+dash.draw('pd-alertes', (el) => {
+  const m = bySym();
+  if (!alertes.length) { el.replaceChildren(el$('p', 'mx-muted', 'Aucune alerte. Créez-en une depuis une fiche valeur.')); return; }
+  const l = alertes.map((a) => ({a, st: alStatus(a, m)})).filter((x) => x.st).sort((p, q) => q.st.hit - p.st.hit);
+  el.replaceChildren(...l.map(({a, st}) => { const row = el$('div', 'mx-pdrow'); const b = symButton(st.hit ? 'mx-hit' : '', a.symbole, `${st.hit ? '● ' : ''}${st.r.nom} ${alLabel(a, st.r)}`); row.append(b, el$('span', 'mx-num ' + (st.hit ? 'mx-hit' : 'mx-muted'), st.hit ? 'déclenchée' : `à ${f1.format(Math.abs(st.dist))} %`)); return row; }));
+});
+
+dash.draw('f-read', (el) => {
+  const r = bySym().get(curSym());
+  if (!r) { el.replaceChildren(); return; }
+  const P = [];
+  if (r.ecart_mm200 != null) P.push(r.ecart_mm200 > 0 ? `Tendance de fond haussière : le cours est ${f1.format(r.ecart_mm200)} % au-dessus de sa moyenne des 200 dernières séances.` : `Tendance de fond baissière : le cours est ${f1.format(-r.ecart_mm200)} % sous sa moyenne des 200 dernières séances. Les spécialistes conseillent souvent d'attendre un retour au-dessus avant d'acheter en une fois.`);
+  if (r.ecart_mm50 != null && r.ecart_mm200 != null) P.push(r.ecart_mm50 > 0 && r.ecart_mm200 < 0 ? 'À court terme, le cours repasse au-dessus de sa moyenne 50 jours : un premier signe de redressement, encore fragile.' : r.ecart_mm50 < 0 && r.ecart_mm200 > 0 ? 'À court terme, le cours est passé sous sa moyenne 50 jours : la hausse s\'essouffle.' : '');
+  if (r.perf_1m != null && r.perf_3m != null) P.push(r.perf_1m > 0 && r.perf_3m > 0 ? 'Le mouvement récent est positif sur un et trois mois.' : r.perf_1m > 0 ? 'Rebond sur le dernier mois après un trimestre difficile : à confirmer.' : r.perf_3m > 0 ? 'Repli sur le dernier mois dans un trimestre encore positif.' : 'Baisse sur un et trois mois : le titre est délaissé en ce moment.');
+  if (r.ecart_haut52 != null) P.push(r.ecart_haut52 > -5 ? 'Il cote près de son plus haut de l\'année.' : r.ecart_haut52 < -30 ? `Il a perdu ${f0.format(-r.ecart_haut52)} % depuis son plus haut de l'année : une chute de cette ampleur signale souvent un vrai problème, ou une occasion pour les plus patients. Lisez les actualités avant de décider.` : `Il est ${f0.format(-r.ecart_haut52)} % sous son plus haut de l'année.`);
+  if (r.volatilite_3m != null && isAction(r)) P.push(r.volatilite_3m < 20 ? 'Valeur calme : ses variations quotidiennes sont faibles.' : r.volatilite_3m > 40 ? 'Valeur très agitée : attendez-vous à de fortes variations, dans les deux sens.' : 'Agitation dans la moyenne des grandes valeurs.');
+  el.replaceChildren(...P.filter(Boolean).map((t) => el$('p', null, t)), el$('p', 'mx-muted', 'Lecture automatique des chiffres, sans tenir compte des résultats de l\'entreprise ni de sa valorisation.'));
+});
+dash.draw('f-extra', (el) => {
+  if (curSym() !== 'SU.PA') { el.replaceChildren(); return; }
+  const a = el$('a', null, 'tableau de bord dédié à Schneider Electric'); a.href = 'https://claude.ai/artifact/MbU1zCwCywJp684XrmcWDc'; a.target = '_blank'; a.rel = 'noopener';
+  el.replaceChildren(document.createTextNode('Objectifs des analystes, résultats du T3 et rachat de PTC : voir le '), a, document.createTextNode('.'));
+});
+
+const newsItem = (n) => {
+  const box = el$('div', 'mx-news'); const meta = el$('div', 'meta');
+  meta.append(el$('span', null, n.date), el$('span', null, n.source || ''));
+  const a = /^https?:\/\//.test(n.lien || '') ? el$('a', null, n.titre) : el$('span', null, n.titre); if (a.tagName === 'A') { a.href = n.lien; a.target = '_blank'; a.rel = 'noopener'; }
+  const h = el$('h3'); h.append(a); box.append(meta, h); if (n.resume) box.append(el$('p', null, n.resume)); return box;
+};
+dash.draw('f-news', (el) => {
+  const sym = curSym(); const act = rows('actualites') || [], tit = rows('titres') || [], ide = rows('idees') || [];
+  const mine = act.filter((n) => String(n.concerne || '').split(',').includes(sym)).map((n) => ({...n, titre: n.titre, resume: n.influence}));
+  const heads = tit.filter((n) => n.symbole === sym).slice(0, 4).map((n) => ({date: n.date.slice(0, 10), titre: n.titre_fr || n.titre, source: n.source, lien: n.lien}));
+  const ids = ide.filter((i) => String(i.symboles || '').split(',').includes(sym));
+  const out = [...mine.map(newsItem), ...heads.map(newsItem)];
+  ids.forEach((i) => { const b = el$('div', 'mx-impact'); b.append(el$('b', null, `Citée dans l'idée « ${i.idee} » : `), document.createTextNode(i.pourquoi)); out.push(b); });
+  el.replaceChildren(...(out.length ? out : [el$('p', 'mx-muted', 'Pas d\'actualité récente trouvée pour cette valeur.')]));
+});
+
+/* ---------- toutes les valeurs ---------- */
+dash.draw('l-secteurs', (sel) => {
+  const l = rows('valeurs') || []; const cur = sel.value;
+  const secs = [...new Set(l.filter(isAction).map((r) => r.secteur))].sort((a, b) => a.localeCompare(b, 'fr'));
+  sel.replaceChildren(new Option('Tous les secteurs', ''), ...secs.map((s) => new Option(s, s))); sel.value = secs.includes(cur) ? cur : '';
+});
+let sortKey = 'perf_1j', sortDir = -1;
+dash.draw('table', (tb) => {
+  const d = dash.data('valeurs');
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  let z = '', sec = ''; document.querySelectorAll('#l-zone').forEach((s) => { z = s.value; }); document.querySelectorAll('#l-secteur').forEach((s) => { sec = s.value; });
+  const l = d.data.filter((r) => (z ? zoneOf(r) === z : isAction(r)) && (!sec || r.secteur === sec));
+  l.sort((a, b) => { const A = a[sortKey], B = b[sortKey]; if (A == null) return 1; if (B == null) return -1; return typeof A === 'string' ? sortDir * A.localeCompare(B, 'fr') : sortDir * (A - B); });
+  tb.replaceChildren(...l.map((r) => {
+    const tr = el$('tr'); tr.dataset.key = encodeURIComponent(r.symbole); tr.tabIndex = 0; tr.onclick = () => openFiche(r.symbole); tr.onkeydown = (e) => { if (e.key === 'Enter') openFiche(r.symbole); };
+    tr.append(el$('td', null, r.nom), el$('td', null, r.secteur), el$('td', 'n', fpx(r.cours)), el$('td', null, r.devise));
+    ['perf_1j', 'perf_1s', 'perf_1m', 'perf_3m', 'perf_ytd', 'perf_1a', 'ecart_haut52', 'ecart_mm200'].forEach((k) => tr.append(el$('td', 'n ' + tone(r[k]), sgn(r[k], f2))));
+    tr.append(el$('td', 'n', r.volatilite_3m == null ? '—' : f1.format(r.volatilite_3m))); return tr;
+  }));
+});
+document.querySelectorAll('#l-zone, #l-secteur').forEach((s) => s.addEventListener('change', () => dash.draw('table')));
+document.querySelectorAll('#liste th button').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.sort; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = (k === 'nom' || k === 'secteur') ? 1 : -1; }
+  document.querySelectorAll('#liste th').forEach((th) => th.removeAttribute('aria-sort')); b.parentElement.setAttribute('aria-sort', sortDir > 0 ? 'ascending' : 'descending'); dash.draw('table');
+}));
+
+/* ---------- idées ---------- */
+let profil = '';
+const chipFor = (sym, m) => { const r = m.get(sym); if (!r) return null; const c = symButton('mx-chip', sym, ''); c.append(el$('span', null, r.nom), mark(el$('b', tone(r.perf_1m), sgn(r.perf_1m) + ' %'), 'valeurs', 'perf_1m', sym)); c.title = 'Variation sur un mois'; return c; };
+dash.draw('ideas', (el) => {
+  const d = dash.data('idees');
+  if (d.status !== 'ok') { fail(el, d, 'Les idées'); return; }
+  const m = bySym();
+  el.replaceChildren(...d.data.filter((i) => !profil || i.profil === profil || i.profil === 'Tous profils').sort((a, b) => a.ordre - b.ordre).map((i) => {
+    const c = el$('article', 'mx-card mx-idea');
+    c.append(el$('div', 'pf', `${i.theme} · ${i.profil} · ${i.horizon}`), el$('h3', null, i.idee));
+    const dl = el$('dl'); dl.append(el$('dt', null, 'Pourquoi'), el$('dd', null, i.pourquoi), el$('dt', null, 'Les risques'), el$('dd', null, i.risques)); c.append(dl);
+    const chips = el$('div', 'mx-chips'); String(i.symboles || '').split(',').filter(Boolean).forEach((s) => { const ch = chipFor(s, m); if (ch) chips.append(ch); });
+    if (chips.childNodes.length) c.append(chips);
+    return c;
+  }));
+});
+document.querySelectorAll('#profils button').forEach((b) => b.addEventListener('click', () => {
+  profil = b.dataset.f; document.querySelectorAll('#profils button').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); dash.draw('ideas');
+}));
+const SIGDESC = {'Tendance haussière solide': 'Au-dessus de leur moyenne 200 jours, en hausse sur 3 mois, à moins de 8 % de leur plus haut.', 'Leader en fort repli': 'Plus de 25 % sous leur plus haut d\'un an. À étudier : occasion ou piège.', 'Calme et en hausse sur un an': 'Faible volatilité, en hausse sur un an et au-dessus de leur moyenne 200 jours.'};
+dash.draw('signals', (el) => {
+  const d = dash.data('signaux');
+  if (d.status !== 'ok') { fail(el, d, 'Les signaux'); return; }
+  el.replaceChildren(...d3.groups(d.data, (r) => r.signal).map(([sig, l]) => {
+    const box = el$('div'); box.append(el$('h3', null, sig), el$('p', 'mx-muted', SIGDESC[sig] || ''));
+    const ol = el$('ol'); l.forEach((r) => { const li = el$('li'); li.append(symButton('', r.symbole, r.nom), document.createTextNode(' '), el$('span', 'mx-num ' + tone(r.valeur), `${sgn(r.valeur)} % ${r.mesure}`)); ol.append(li); });
+    box.append(ol); return box;
+  }));
+});
+
+/* ---------- actualités ---------- */
+let theme = '';
+dash.draw('themes', (el) => {
+  const l = rows('actualites') || [];
+  const th = [...new Set(l.map((n) => n.theme))];
+  el.replaceChildren(...['', ...th].map((t) => { const b = el$('button', null, t || 'Tout'); b.type = 'button'; b.setAttribute('aria-pressed', String(t === theme)); b.onclick = () => { theme = t; dash.draw('themes'); dash.draw('news'); }; return b; }));
+});
+dash.draw('news', (el) => {
+  const d = dash.data('actualites');
+  if (d.status !== 'ok') { fail(el, d, 'Les actualités'); return; }
+  const m = bySym();
+  el.replaceChildren(...d.data.filter((n) => !theme || n.theme === theme).sort((a, b) => b.date.localeCompare(a.date)).map((n) => {
+    const box = newsItem({...n, resume: n.resume});
+    const meta = box.querySelector('.meta'); meta.prepend(el$('span', 'mx-tag' + (n.sens === 'positif' ? ' pos' : n.sens === 'négatif' ? ' neg' : ''), n.sens === 'positif' ? 'Plutôt positif' : n.sens === 'négatif' ? 'Plutôt négatif' : 'Effets partagés'), el$('span', null, n.theme));
+    const imp = el$('div', 'mx-impact'); imp.append(el$('b', null, 'Ce que ça influence : '), document.createTextNode(n.influence)); box.append(imp);
+    const chips = el$('div', 'mx-chips'); String(n.concerne || '').split(',').filter(Boolean).forEach((s) => { const c = chipFor(s, m); if (c) chips.append(c); });
+    if (chips.childNodes.length) box.append(chips);
+    return box;
+  }));
+});
+dash.draw('headlines', (el) => {
+  const d = dash.data('titres');
+  if (d.status !== 'ok') { fail(el, d, 'Les titres'); return; }
+  const l = d.data.filter((n) => n.symbole === 'MARCHE').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
+  el.replaceChildren(...(l.length ? l.map((n) => newsItem({date: n.date.slice(0, 10), titre: n.titre_fr || n.titre, source: n.source, lien: n.lien})) : [el$('p', 'mx-muted', 'Aucun titre récent.')]));
+});
+
+/* ---------- point du jour ---------- */
+dash.draw('pd-date', (el) => {
+  const l = rows('point_du_jour');
+  if (!l || !l.length) { el.textContent = '—'; return; }
+  const t = parseD(l[0].seance); el.textContent = t ? `${JOURS[t.getUTCDay()]} ${jour(t)}` : l[0].seance;
+});
+dash.draw('pd-marches', (el) => {
+  const m = bySym(); if (!m.size) { el.replaceChildren(); return; }
+  el.replaceChildren(...['^FCHI', '^STOXX', '^GSPC', '^IXIC', '^N225', 'BZ=F', 'GC=F', 'EURUSD=X'].filter((s) => m.has(s)).map((s) => {
+    const r = m.get(s); const row = el$('div', 'mx-pdrow'); row.append(symButton('', s, r.nom), mark(el$('span', 'mx-num ' + tone(r.perf_1j), sgn(r.perf_1j, f2) + ' %'), 'valeurs', 'perf_1j', s)); return row;
+  }));
+});
+dash.draw('pd-texte', (el) => {
+  const l = rows('point_du_jour');
+  if (!l) { el.replaceChildren(); return; }
+  el.replaceChildren(...l.filter((r) => r.rubrique === 'resume').sort((a, b) => a.ordre - b.ordre).map((r) => el$('p', null, r.texte)));
+});
+dash.draw('pd-agenda', (el) => {
+  const l = rows('point_du_jour');
+  if (!l) { el.replaceChildren(); return; }
+  el.replaceChildren(...l.filter((r) => r.rubrique === 'agenda').sort((a, b) => a.ordre - b.ordre).map((r) => el$('li', null, r.texte)));
+});
+const movers = (sens) => (el) => {
+  const d = dash.data('veille');
+  if (d.status !== 'ok') { fail(el, d, 'Ce classement'); return; }
+  el.replaceChildren(...d.data.filter((r) => r.sens === sens).map((r) => {
+    const row = el$('div', 'mx-pdrow'); const v = el$('span', 'mx-num ' + tone(r.perf_1j), sgn(r.perf_1j, f2) + ' %');
+    v.dataset.source = 'veille'; v.dataset.field = 'perf_1j'; v.dataset.where = 'symbole=' + encodeURIComponent(r.symbole);
+    row.append(symButton('', r.symbole, r.nom), v); return row;
+  }));
+};
+dash.draw('pd-hausses', movers('hausse'));
+dash.draw('pd-baisses', movers('baisse'));
+
+/* ---------- portefeuille fictif ---------- */
+const PFKEY = 'mx-portefeuille-v1';
+const pfNew = (capital) => ({capital, cash: capital, positions: [], ventes: []});
+let pf = pfNew(10000), pfSel = null, pfQ = '', pfMsg = '', pfSync = 'Connexion à votre compte…';
+try { const raw = localStorage.getItem(PFKEY); if (raw) { const v = JSON.parse(raw); if (v && Array.isArray(v.positions)) pf = v; } } catch (_) {}
+const pfStore = userDoc('portefeuille', (data, ok) => {
+  if (data && Array.isArray(data.positions)) pf = {capital: +data.capital || 10000, cash: +data.cash, positions: data.positions, ventes: Array.isArray(data.ventes) ? data.ventes : []};
+  else if (ok && (pf.positions.length || pf.ventes.length)) pfStore.save(pf);
+  pfSync = ok ? 'Portefeuille enregistré sur votre compte Claude.' : 'Impossible d\'enregistrer sur votre compte : le portefeuille est gardé dans ce navigateur.';
+  document.querySelectorAll('#pf-capital').forEach((i) => { i.value = pf.capital; });
+  ['pf-tiles', 'pf-table', 'pf-hist', 'pf-sync'].forEach((n) => dash.draw(n));
+});
+const pfSave = () => { try { localStorage.setItem(PFKEY, JSON.stringify(pf)); } catch (_) {} pfStore.save(pf).then((ok) => { if (!ok && !pfStore.ready()) pfSync = 'Portefeuille gardé dans ce navigateur.'; dash.draw('pf-sync'); }); };
+const eurF = (v) => (v < 0 ? '−' : '') + f0.format(Math.abs(Math.round(v))) + ' €';
+const posVal = (p, m) => { const r = m.get(p.symbole); const fx = r ? fxRate(r.devise) : null; return r && fx ? {r, eur: p.qte * r.cours / fx} : null; };
+dash.draw('pf-sync', (el) => { el.textContent = pfSync; });
+dash.draw('pf-results', (el) => {
+  const l = matchesFor(pfQ).filter((r) => isAction(r) || r.type === 'ETF').slice(0, 6);
+  if (!pfQ.trim()) { el.replaceChildren(); return; }
+  el.replaceChildren(...(l.length ? l.map((r) => { const b = el$('button'); b.type = 'button'; b.append(el$('span', null, r.nom), el$('small', 'mx-num', `${fpx(r.cours)}${devSym(r)}`)); b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { pfSel = r.symbole; pfQ = ''; document.querySelectorAll('#pf-q').forEach((i) => { i.value = ''; }); setHidden('#pf-res', true); dash.draw('pf-choix'); }; return b; }) : [el$('div', 'mx-muted', 'Seules les actions et les ETF suivis peuvent être achetés.')]));
+});
+dash.draw('pf-choix', (el) => {
+  const r = pfSel ? bySym().get(pfSel) : null;
+  el.textContent = r ? `Choisi : ${r.nom}, dernier cours ${fpx(r.cours)}${devSym(r)} (${jour(parseD(r.date))}).` : 'Aucune valeur choisie.';
+});
+dash.draw('pf-msg', (el) => { el.textContent = pfMsg; });
+document.querySelectorAll('#pf-q').forEach((inp) => {
+  inp.addEventListener('input', () => { pfQ = inp.value; setHidden('#pf-res', !pfQ.trim()); dash.draw('pf-results'); });
+  inp.addEventListener('blur', () => setTimeout(() => setHidden('#pf-res', true), 150));
+});
+document.querySelectorAll('#pf-form').forEach((f) => f.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const m = bySym(); const r = pfSel ? m.get(pfSel) : null;
+  const montant = numIn('pf-montant', 0); let raison = ''; document.querySelectorAll('#pf-raison').forEach((t) => { raison = t.value.trim().slice(0, 300); });
+  const fx = r ? fxRate(r.devise) : null;
+  if (!r) pfMsg = 'Choisissez d\'abord une valeur.';
+  else if (!fx) pfMsg = 'Taux de change indisponible pour cette devise.';
+  else if (!(montant > 0)) pfMsg = 'Indiquez un montant.';
+  else if (montant > pf.cash + 0.01) pfMsg = `Pas assez de liquidités : il reste ${eurF(pf.cash)}.`;
+  else {
+    const prixEur = r.cours / fx; const qte = Math.floor(montant / prixEur * 10000) / 10000;
+    const w = m.get('CW8.PA');
+    pf.positions.push({id: Date.now().toString(36), symbole: r.symbole, nom: r.nom, date: r.date, prix: r.cours, devise: r.devise, fx, qte, raison, ref: w ? w.cours : null});
+    pf.cash = Math.round((pf.cash - qte * prixEur) * 100) / 100;
+    pfMsg = `Achat fictif enregistré : ${qte < 10 ? f2.format(qte) : f0.format(qte)} titre(s) ${r.nom}.`;
+    document.querySelectorAll('#pf-raison').forEach((t) => { t.value = ''; });
+    pfSave();
+  }
+  ['pf-msg', 'pf-tiles', 'pf-table'].forEach((n) => dash.draw(n));
+}));
+document.querySelectorAll('#pf-capform').forEach((f) => f.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const c = Math.max(100, numIn('pf-capital', 10000));
+  pf = pfNew(c); pfMsg = `Nouveau portefeuille de ${eurF(c)}.`; pfSave();
+  ['pf-msg', 'pf-tiles', 'pf-table', 'pf-hist'].forEach((n) => dash.draw(n));
+}));
+dash.draw('pf-tiles', (el) => {
+  const m = bySym(); if (!m.size) { el.replaceChildren(); return; }
+  let inv = 0; pf.positions.forEach((p) => { const v = posVal(p, m); inv += v ? v.eur : p.qte * p.prix / p.fx; });
+  const total = pf.cash + inv, gain = total - pf.capital, pct = pf.capital ? gain / pf.capital * 100 : 0;
+  const T = [['Valeur totale', eurF(total), ''], ['Gain ou perte', `${gain >= 0 ? '+' : '−'}${eurF(Math.abs(gain))} (${sgn(pct)} %)`, tone(gain)], ['Investi', eurF(inv), ''], ['Liquidités', eurF(pf.cash), ''], ['Capital de départ', eurF(pf.capital), '']];
+  el.replaceChildren(...T.map(([k, v, c]) => { const t = el$('div', 'mx-tile'); t.style.cursor = 'default'; t.append(el$('div', 'k', k), el$('div', 'v ' + c, v)); return t; }));
+});
+dash.draw('pf-table', (tb) => {
+  const m = bySym();
+  if (!pf.positions.length) { const tr = el$('tr'); const td = el$('td', 'mx-muted', 'Aucune position. Choisissez une valeur et un montant pour faire votre premier achat fictif.'); td.colSpan = 11; tr.append(td); tb.replaceChildren(tr); return; }
+  const w = m.get('CW8.PA');
+  tb.replaceChildren(...pf.positions.map((p) => {
+    const v = posVal(p, m); const cost = p.qte * p.prix / p.fx; const g = v ? v.eur - cost : null; const gp = v ? (v.eur / cost - 1) * 100 : null;
+    const bench = w && p.ref ? (w.cours / p.ref - 1) * 100 : null;
+    const tr = el$('tr'); tr.style.cursor = 'default';
+    const name = el$('td'); name.append(symButton('mx-linkbtn', p.symbole, p.nom));
+    const sell = el$('button', 'mx-linkbtn', 'Vendre'); sell.type = 'button';
+    sell.onclick = () => {
+      if (!v) return;
+      pf.cash = Math.round((pf.cash + v.eur) * 100) / 100;
+      pf.ventes.unshift({symbole: p.symbole, nom: p.nom, achat: p.date, vente: v.r.date, cout: Math.round(cost * 100) / 100, produit: Math.round(v.eur * 100) / 100, raison: p.raison});
+      pf.positions = pf.positions.filter((x) => x !== p); pfMsg = `Vente fictive de ${p.nom} enregistrée.`; pfSave();
+      ['pf-msg', 'pf-tiles', 'pf-table', 'pf-hist'].forEach((n) => dash.draw(n));
+    };
+    const tdS = el$('td'); tdS.append(sell);
+    tr.append(name, el$('td', null, jour(parseD(p.date))), el$('td', 'n', p.qte < 10 ? f2.format(p.qte) : f0.format(p.qte)), el$('td', 'n', fpx(p.prix) + devSym({devise: p.devise})), el$('td', 'n', v ? fpx(v.r.cours) : '—'),
+      el$('td', 'n', v ? eurF(v.eur) : '—'), el$('td', 'n ' + tone(g), g == null ? '—' : (g >= 0 ? '+' : '−') + eurF(Math.abs(g))), el$('td', 'n ' + tone(gp), gp == null ? '—' : sgn(gp) + ' %'),
+      el$('td', 'n ' + tone(bench), bench == null ? '—' : sgn(bench) + ' %'), el$('td', 'mx-wrap', p.raison || '—'), tdS);
+    return tr;
+  }));
+});
+dash.draw('pf-hist', (tb) => {
+  if (!pf.ventes.length) { const tr = el$('tr'); const td = el$('td', 'mx-muted', 'Aucune vente pour l\'instant.'); td.colSpan = 6; tr.append(td); tb.replaceChildren(tr); return; }
+  tb.replaceChildren(...pf.ventes.map((s) => {
+    const g = s.produit - s.cout; const tr = el$('tr'); tr.style.cursor = 'default';
+    tr.append(el$('td', null, s.nom), el$('td', null, jour(parseD(s.achat))), el$('td', null, jour(parseD(s.vente))), el$('td', 'n ' + tone(g), (g >= 0 ? '+' : '−') + eurF(Math.abs(g))), el$('td', 'n ' + tone(g), sgn(s.cout ? g / s.cout * 100 : 0) + ' %'), el$('td', 'mx-wrap', s.raison || '—'));
+    return tr;
+  }));
+});
+
+/* ---------- onglet Apprendre ---------- */
+const LCOUNT = {"l1": 3, "l2": 3, "l3": 3, "l4": 3, "l5": 3, "l6": 3, "l7": 3, "l8": 3};
+const LKEY = 'mx-apprendre-v1';
+let learn = {answers: {}, daily: {date: '', answers: {}}};
+try { const raw = localStorage.getItem(LKEY); if (raw) { const v = JSON.parse(raw); if (v && typeof v === 'object') learn = {answers: v.answers || {}, daily: v.daily || {date: '', answers: {}}}; } } catch (_) {}
+let syncDoc = null, syncTimer = 0;
+const syncState = (k) => { [['#sync-wait', 'wait'], ['#sync-ok', 'ok'], ['#sync-err', 'err']].forEach(([sel, v]) => document.querySelectorAll(sel).forEach((n) => { n.hidden = k !== v; })); };
+const pushRemote = () => {
+  if (!syncDoc) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncDoc.set({answers: learn.answers, daily: learn.daily, maj: new Date().toISOString()}).then(() => syncState('ok')).catch(() => syncState('err')); }, 600);
+};
+const saveLearn = () => { try { localStorage.setItem(LKEY, JSON.stringify(learn)); } catch (_) {} pushRemote(); };
+const applyQ = (q, chosen) => {
+  const ok = +q.dataset.ok;
+  q.querySelectorAll('.mx-opts button').forEach((b) => {
+    const i = +b.dataset.i;
+    b.classList.toggle('ok', chosen != null && i === ok);
+    b.classList.toggle('ko', chosen != null && i === chosen && i !== ok);
+    b.disabled = chosen != null;
+  });
+  q.querySelectorAll('.mx-expl').forEach((p) => { p.hidden = chosen == null; });
+};
+const lessonScore = (l) => { const a = learn.answers[l] || {}; let n = 0, good = 0; document.querySelectorAll(`.mx-q[data-l="${l}"]`).forEach((q) => { const c = a[q.dataset.q]; if (c != null) { n++; if (c === +q.dataset.ok) good++; } }); return {n, good, total: LCOUNT[l] || 0}; };
+document.querySelectorAll('.mx-q').forEach((q) => {
+  const l = q.dataset.l, k = q.dataset.q;
+  const prev = (learn.answers[l] || {})[k]; if (prev != null) applyQ(q, prev);
+  q.querySelectorAll('.mx-opts button').forEach((b) => b.addEventListener('click', () => {
+    if ((learn.answers[l] || {})[k] != null) return;
+    (learn.answers[l] = learn.answers[l] || {})[k] = +b.dataset.i; saveLearn(); applyQ(q, +b.dataset.i);
+    dash.draw('lesson-badge'); dash.draw('learn-progress');
+  }));
+});
+const reapplyLearn = () => {
+  document.querySelectorAll('.mx-q[data-l]').forEach((q) => { const c = (learn.answers[q.dataset.l] || {})[q.dataset.q]; applyQ(q, c == null ? null : c); });
+  dash.draw('lesson-badge'); dash.draw('learn-progress'); dash.draw('daily-quiz');
+};
+{
+  acct.then(async (a) => {
+    if (!a) { syncState('err'); return; }
+    const ref = a.db.doc(`data/users/${a.uid}/apprendre`);
+    const snap = await ref.get();
+    if (snap.exists) {
+      const r = snap.data() || {};
+      const ra = (r.answers && typeof r.answers === 'object') ? r.answers : {};
+      Object.keys(ra).forEach((l) => { learn.answers[l] = Object.assign({}, learn.answers[l] || {}, ra[l]); });
+      const rd = r.daily && typeof r.daily === 'object' ? r.daily : null;
+      if (rd && rd.date) { if (rd.date === learn.daily.date) learn.daily.answers = Object.assign({}, learn.daily.answers || {}, rd.answers || {}); else if (!learn.daily.date || rd.date > learn.daily.date) learn.daily = {date: rd.date, answers: rd.answers || {}}; }
+      try { localStorage.setItem(LKEY, JSON.stringify(learn)); } catch (_) {}
+      reapplyLearn();
+    }
+    syncDoc = ref; syncState('ok');
+    if (!snap.exists && (Object.keys(learn.answers).length || Object.keys(learn.daily.answers || {}).length)) pushRemote();
+  }).catch(() => syncState('err'));
+}
+document.querySelectorAll('.mx-qreset').forEach((b) => b.addEventListener('click', () => {
+  const l = b.dataset.l; delete learn.answers[l]; saveLearn();
+  document.querySelectorAll(`.mx-q[data-l="${l}"]`).forEach((q) => applyQ(q, null));
+  dash.draw('lesson-badge'); dash.draw('learn-progress');
+}));
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+  const [kind, v] = b.dataset.go.split(':');
+  if (kind === 'tab') showTab(v); else if (kind === 'fiche') openFiche(v);
+}));
+dash.draw('lesson-badge', (el) => {
+  const s = lessonScore(el.dataset.l);
+  el.className = 'mx-lbadge' + (s.n === s.total && s.total ? (s.good === s.total ? ' full' : ' done') : '');
+  el.textContent = s.n === 0 ? 'À faire' : s.n < s.total ? `${s.n}/${s.total} répondu` : `${s.good}/${s.total}`;
+});
+
+const rng = (seedStr) => { let h = 1779033703; for (const ch of seedStr) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353) >>> 0; return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const pickN = (arr, n, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+const genDaily = (V) => {
+  const cac = V.find((v) => v.symbole === '^FCHI'); const date = cac ? cac.date : '';
+  const r = rng('quiz-' + date);
+  const A = V.filter((v) => isAction(v) && v.ecart_mm200 != null && v.volatilite_3m != null && v.ecart_haut52 != null);
+  const I = V.filter((v) => v.type === 'Indice' && v.perf_ytd != null);
+  const Q = [];
+  const above = A.filter((v) => v.ecart_mm200 > 0), below = A.filter((v) => v.ecart_mm200 < 0);
+  if (above.length && below.length >= 3) { const opts = pickN([...pickN(above, 1, r), ...pickN(below, 3, r)], 4, r); Q.push({q: 'Laquelle de ces actions cote au-dessus de sa moyenne 200 jours ?', opts, ok: opts.findIndex((v) => v.ecart_mm200 > 0), field: 'ecart_mm200', lab: 'écart à la moyenne 200 jours'}); }
+  if (I.length >= 4) { const opts = pickN(I, 4, r); Q.push({q: 'Lequel de ces indices a le plus progressé depuis janvier ?', opts, ok: opts.indexOf(opts.reduce((a, b) => (b.perf_ytd > a.perf_ytd ? b : a))), field: 'perf_ytd', lab: 'depuis janvier'}); }
+  if (A.length >= 4) { const opts = pickN(A, 4, r); Q.push({q: 'Laquelle de ces actions est la plus agitée (volatilité sur 3 mois) ?', opts, ok: opts.indexOf(opts.reduce((a, b) => (b.volatilite_3m > a.volatilite_3m ? b : a))), field: 'volatilite_3m', lab: 'volatilité', plain: true}); }
+  if (A.length >= 4) { const opts = pickN(A, 4, r); Q.push({q: 'Laquelle de ces actions est la plus loin de son plus haut d\'un an ?', opts, ok: opts.indexOf(opts.reduce((a, b) => (b.ecart_haut52 < a.ecart_haut52 ? b : a))), field: 'ecart_haut52', lab: 'sous le plus haut'}); }
+  if (cac && cac.perf_1j != null && cac.perf_1j !== 0) Q.push({q: `Lors de la séance du ${jour(parseD(cac.date))}, le CAC 40 a-t-il monté ou baissé ?`, opts: [{nom: 'Il a monté'}, {nom: 'Il a baissé'}], ok: cac.perf_1j > 0 ? 0 : 1, field: 'perf_1j', lab: 'variation', single: cac});
+  return {date, Q};
+};
+dash.draw('daily-quiz', (el) => {
+  const d = dash.data('valeurs');
+  if (d.status !== 'ok') { fail(el, d, 'Le quiz du jour'); return; }
+  const {date, Q} = genDaily(d.data);
+  if (learn.daily.date !== date) { learn.daily = {date, answers: {}}; saveLearn(); }
+  const ans = learn.daily.answers;
+  el.replaceChildren(...Q.map((q, qi) => {
+    const box = el$('div', 'mx-q'); box.append(el$('p', 'mx-qt', `${qi + 1}. ${q.q}`));
+    const chosen = ans[qi]; const opts = el$('div', 'mx-opts');
+    q.opts.forEach((o, i) => {
+      const b = el$('button', chosen == null ? '' : i === q.ok ? 'ok' : i === chosen ? 'ko' : '', o.nom); b.type = 'button'; b.disabled = chosen != null;
+      b.onclick = () => { if (learn.daily.answers[qi] != null) return; learn.daily.answers[qi] = i; saveLearn(); dash.draw('daily-quiz'); dash.draw('learn-progress'); };
+      opts.append(b);
+    });
+    box.append(opts);
+    if (chosen != null) {
+      const ex = el$('div', 'mx-expl'); ex.append(el$('span', null, chosen === q.ok ? 'Bonne réponse. ' : 'Pas tout à fait. '));
+      const items = q.single ? [q.single] : q.opts;
+      items.forEach((o, k) => { if (k) ex.append(document.createTextNode(' · ')); ex.append(document.createTextNode(`${q.single ? 'CAC 40' : o.nom} : `)); ex.append(mark(el$('b', q.plain ? '' : tone(o[q.field]), q.plain ? f1.format(o[q.field]) + ' %' : sgn(o[q.field], f2) + ' %'), 'valeurs', q.field, o.symbole)); });
+      ex.append(document.createTextNode(` (${q.lab}).`)); box.append(ex);
+    }
+    return box;
+  }));
+});
+dash.draw('learn-progress', (el) => {
+  const ls = Object.keys(LCOUNT).map((l) => ({l, ...lessonScore(l)}));
+  const done = ls.filter((s) => s.n === s.total).length, good = ls.reduce((a, s) => a + s.good, 0), tot = ls.reduce((a, s) => a + s.total, 0);
+  const bar = el$('div', 'mx-pbar'); ls.forEach((s) => { const i = el$('i', s.n === s.total ? (s.good === s.total ? 'full' : 'done') : s.n ? 'part' : ''); i.title = `Cours ${s.l.slice(1)}`; bar.append(i); });
+  const dn = Object.keys(learn.daily.answers || {}).length;
+  const txt = el$('p', null, `${done} cours terminé${done > 1 ? 's' : ''} sur ${ls.length} · ${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur ${tot} aux quiz des cours · quiz du jour : ${dn ? dn + ' question' + (dn > 1 ? 's' : '') + ' faite' + (dn > 1 ? 's' : '') : 'à faire'}`);
+  el.replaceChildren(bar, txt);
+});
+
+/* ---------- onglet Claude ---------- */
+let sampleFn = null, commentsNs = null, busy = false, ctrl = null, pending = null, raf = 0;
+const msgs = [];
+const redrawChat = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; dash.draw('chat-log'); }); };
+const setBusy = (v) => { busy = v; document.querySelectorAll('#chat-send').forEach((b) => { b.disabled = v; }); setHidden('#chat-stop', !v); };
+if (window.claude && claude.use) {
+  claude.use('sample').then((s) => { sampleFn = s; setHidden('#chat-off', !!s); setHidden('#chat-form', !s); setHidden('#chat-sugg', !s); }).catch(() => { setHidden('#chat-off', false); setHidden('#chat-form', true); setHidden('#chat-sugg', true); });
+  claude.use('comments').then((c) => { commentsNs = c; setHidden('#comment-off', !!c); setHidden('#chat-comment', !c); }).catch(() => { setHidden('#comment-off', false); setHidden('#chat-comment', true); });
+} else { setHidden('#chat-off', false); setHidden('#chat-form', true); setHidden('#chat-sugg', true); setHidden('#comment-off', false); setHidden('#chat-comment', true); }
+
+const pct = (v) => v == null ? 'n.d.' : (v > 0 ? '+' : '') + (+v).toFixed(2).replace('.', ',') + ' %';
+const contexte = () => {
+  const V = rows('valeurs') || [], P = rows('point_du_jour') || [], A = rows('actualites') || [], I = rows('idees') || [];
+  const L = [];
+  const cac = V.find((v) => v.symbole === '^FCHI');
+  L.push(`Données du tableau de bord (clôtures Yahoo Finance du ${cac ? cac.date : 'n.d.'}).`);
+  L.push('\nPOINT DU JOUR :'); P.filter((r) => r.rubrique === 'resume').forEach((r) => L.push('- ' + r.texte));
+  L.push('À surveiller :'); P.filter((r) => r.rubrique === 'agenda').forEach((r) => L.push('- ' + r.texte));
+  L.push('\nINDICES, MATIÈRES, TAUX, ETF (veille / 1 mois / depuis janvier / 1 an) :');
+  V.filter((v) => !String(v.type).startsWith('Action')).forEach((v) => L.push(`- ${v.nom} : ${v.cours} ${v.devise || ''} ; ${pct(v.perf_1j)} / ${pct(v.perf_1m)} / ${pct(v.perf_ytd)} / ${pct(v.perf_1a)}`));
+  L.push('\nACTIONS (secteur ; cours ; veille ; 1 mois ; 1 an ; écart au plus haut 1 an ; écart à la moyenne 200 jours ; volatilité 3 mois) :');
+  V.filter((v) => String(v.type).startsWith('Action')).forEach((v) => L.push(`- ${v.nom} (${v.symbole}, ${v.zone}) : ${v.secteur} ; ${v.cours} ${v.devise} ; ${pct(v.perf_1j)} ; ${pct(v.perf_1m)} ; ${pct(v.perf_1a)} ; ${pct(v.ecart_haut52)} ; ${pct(v.ecart_mm200)} ; ${v.volatilite_3m ?? 'n.d.'} %`));
+  L.push('\nACTUALITÉS RÉCENTES :'); A.forEach((n) => L.push(`- ${n.date} — ${n.titre}. ${n.resume} Influence : ${n.influence}`));
+  L.push('\nIDÉES GÉNÉRALES PUBLIÉES SUR LA PAGE :'); I.forEach((i) => L.push(`- [${i.profil}] ${i.idee} : ${i.pourquoi} Risques : ${i.risques}`));
+  const f = V.find((v) => v.symbole === curSym());
+  if (f) L.push(`\nFICHE ACTUELLEMENT OUVERTE PAR L'UTILISATEUR : ${f.nom} (${f.symbole}).`);
+  return L.join('\n');
+};
+const CONSIGNE = "Tu es l'assistant intégré à un tableau de bord boursier en français. L'utilisateur est un particulier qui apprend l'analyse financière. Réponds en français, de façon claire et pédagogique, en expliquant les termes techniques. Écris en texte simple : pas de titres, pas de gras ni de markdown ; des tirets pour les listes si besoin. Appuie-toi d'abord sur les données ci-dessous et cite les chiffres exacts ; dis clairement quand une information n'y figure pas (tu n'as pas accès à internet). Ne donne pas de conseil d'investissement personnalisé et ne promets aucun gain : présente les arguments, les risques et ce qu'il faudrait vérifier. Sois concis (moins de 250 mots sauf si on te demande plus).";
+
+const ask = async (q) => {
+  q = String(q || '').trim();
+  if (!q || busy || !sampleFn) return;
+  msgs.push({role: 'user', content: q});
+  pending = {text: ''}; setBusy(true); redrawChat();
+  const hist = msgs.slice(-10);
+  const input = hist.map((m, i) => ({role: m.role, content: i === 0 ? `${CONSIGNE}\n\n${contexte()}\n\nQUESTION : ${m.content}` : m.content}));
+  if (input[0].role !== 'user') input.shift();
+  ctrl = new AbortController();
+  try {
+    const r = await sampleFn(input, {signal: ctrl.signal, cache: false, modelTier: 'default', onText: ({text}) => { pending.text = text; redrawChat(); }});
+    msgs.push({role: 'assistant', content: r.text + (r.truncated ? '\n\n(Réponse coupée : posez une question plus précise.)' : '')});
+  } catch (e) {
+    const code = e && e.code;
+    const keep = e && e.text ? e.text + '\n\n' : '';
+    const why = code === 'not_granted' ? 'Vous n\'avez pas autorisé la page à interroger Claude. Rechargez la page pour qu\'elle vous le redemande.'
+      : code === 'cancelled' ? '(Réponse arrêtée.)' : code === 'rate_limited' ? 'Trop de questions d\'affilée : attendez un peu avant de réessayer.'
+      : 'Claude n\'a pas pu répondre (' + (code || 'erreur') + ').';
+    msgs.push({role: 'assistant', content: keep + why, error: code !== 'cancelled'});
+  }
+  pending = null; ctrl = null; setBusy(false); redrawChat();
+};
+
+dash.draw('chat-log', (el) => {
+  const items = msgs.map((m) => ({...m}));
+  if (pending) items.push({role: 'assistant', content: pending.text || 'Claude réfléchit…', wait: !pending.text});
+  if (!items.length) { el.replaceChildren(el$('p', 'mx-muted', 'Posez une question sur le marché, une valeur, un graphique ou une notion que vous voulez comprendre. Claude voit les chiffres, le point du jour, les actualités et la fiche que vous avez ouverte.')); return; }
+  el.replaceChildren(...items.map((m) => { const b = el$('div', 'mx-msg ' + (m.role === 'user' ? 'me' : 'ai') + (m.wait ? ' wait' : '') + (m.error ? ' err' : ''), m.content); return b; }));
+  el.scrollTop = el.scrollHeight;
+});
+document.querySelectorAll('#chat-form').forEach((f) => f.addEventListener('submit', (e) => { e.preventDefault(); document.querySelectorAll('#chat-input').forEach((i) => { const q = i.value; i.value = ''; ask(q); }); }));
+document.querySelectorAll('#chat-input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const q = i.value; i.value = ''; ask(q); } }));
+document.querySelectorAll('#chat-sugg button').forEach((b) => b.addEventListener('click', () => ask(b.dataset.q || b.textContent)));
+document.querySelectorAll('#chat-stop').forEach((b) => b.addEventListener('click', () => { if (ctrl) ctrl.abort(); }));
+document.querySelectorAll('#chat-reset').forEach((b) => b.addEventListener('click', () => { if (ctrl) ctrl.abort(); msgs.length = 0; pending = null; redrawChat(); }));
+document.querySelectorAll('#chat-comment').forEach((b) => b.addEventListener('click', async () => {
+  if (!commentsNs) return;
+  let res = null; try { res = await commentsNs.openComposer({element: b.closest('section') || b}); } catch (_) { res = null; }
+  setHidden('#comment-soft', !(res && res.opened === false));
+}));
+
+try { if (window.matchMedia && matchMedia('(max-width: 1180px)').matches) document.querySelectorAll('#pdj-details').forEach((d) => { d.open = false; }); } catch (_) {}
+dash.onData(() => {
+  const p = per();
+  document.querySelectorAll('#periodes button').forEach((o) => o.setAttribute('aria-pressed', String(o.dataset.p === p)));
+});
+}
+</script>

@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--color-fg:#1a1a18;--color-fg-muted:#6b6a65;--color-bg:#f9f9f7;--color-panel:#ffffff;--color-border-line:#e3e2dc;--color-ok:#1f8a4c;--color-warn:#b7791f;--color-bad:#c0392b;
+--font-anthropic-sans:system-ui,sans-serif;--font-anthropic-serif:Georgia,serif;--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;--cds-pad-xs:4px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-pad-xl:24px;--cds-radius:10px;
+--cds-chart-muted:#9a9890;--cds-chart-grid:#ecebe6;--cds-chart-axis:#c9c7bf;--cds-chart-reference:#b5b3aa;--cds-text-secondary:#6b6a65;--cds-surface-popover:#fff;--cds-border:#ddd;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12)}
+body{margin:0;background:var(--color-bg);font:14px system-ui}#dash-root{padding:16px}
+</style><script src="d3.min.js"></script></head><body><div id="dash-root"></div>
+<script>
+(async () => {
+  const files = ['valeurs','indices','series_fr','series_eu','series_us','series_autres','titres','actualites','idees','point_du_jour'];
+  const DATA = {};
+  await Promise.all(files.map(async (f) => { DATA[f] = (await (await fetch(f + '.json')).json()).rows; }));
+  const html = await (await fetch('page.html')).text();
+  const scripts = []; const body = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, js) => { scripts.push(js); return ''; });
+  const root = document.getElementById('dash-root'); root.innerHTML = body;
+  const draws = {}, calcs = {}, ondata = []; let params = {periode: '1m', valeur: 'SU.PA'};
+  const visible = (el) => { for (let e = el; e && e !== root; e = e.parentElement) if (e.hidden) return false; return true; };
+  const runDraw = (name) => { const fn = draws[name]; if (!fn) return; document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { if (visible(el)) { try { fn(el); } catch (e) { console.error('draw ' + name + ': ' + e.stack); } } }); };
+  const runAll = () => { ondata.forEach((f) => { try { f(); } catch (e) { console.error('onData: ' + e.stack); } }); Object.keys(draws).forEach(runDraw); };
+  window.dash = {
+    colors: ['#2a78d6', '#eb6834', '#7a5cc4', '#1f9e89', '#c4497a', '#8a8f24'],
+    data(id) { if (calcs[id]) { try { return {status: 'ok', data: calcs[id].fn(...calcs[id].inputs.map((i) => DATA[i]))}; } catch (e) { console.error('calc ' + id + ': ' + e.stack); return {status: 'error', data: null}; } } return id in DATA ? {status: 'ok', data: DATA[id]} : {status: 'missing', data: []}; },
+    draw(name, fn) { if (typeof fn === 'function') draws[name] = fn; else if (fn && fn.update) draws[name] = fn.update; else runDraw(name); },
+    onData(fn) { ondata.push(fn); try { fn(); } catch (e) { console.error('onData: ' + e.stack); } },
+    calc(id, o) { calcs[id] = o; }, loader() {}, params() { return params; }, setParams(p) { params = {...params, ...p}; setTimeout(runAll, 0); }, resetParams() {}, setLink() {}, refresh() {}
+  };
+  new MutationObserver((ms) => { if (ms.some((m) => m.attributeName === 'hidden' && !m.target.hidden)) setTimeout(runAll, 0); }).observe(root, {attributes: true, subtree: true, attributeFilter: ['hidden']});
+  window.addEventListener('resize', () => setTimeout(runAll, 0));
+  for (const js of scripts) { try { (0, eval)(js); } catch (e) { console.error('script: ' + e.stack); } }
+  runAll(); window.__ready = true;
+})();
+</script></body></html>
