@@ -34,6 +34,13 @@ def chart(symbol, rng="2y", interval="1d", tries=4):
     dedup = {}
     for r in rows:
         dedup[r["date"]] = r
-    return [dedup[k] for k in sorted(dedup)], res["meta"]
+    out = [dedup[k] for k in sorted(dedup)]
+    # Séance en cours : on ne garde que des clôtures définitives.
+    reg = (res["meta"].get("currentTradingPeriod") or {}).get("regular") or {}
+    if interval == "1d" and out and reg.get("start") and reg.get("end") and reg["start"] <= time.time() < reg["end"]:
+        today = datetime.fromtimestamp(reg["start"] + res["meta"].get("gmtoffset", 0), tz=timezone.utc).strftime("%Y-%m-%d")
+        if out[-1]["date"] == today:
+            out = out[:-1]
+    return out, res["meta"]
 
 import urllib.parse  # noqa: E402
