@@ -169,6 +169,25 @@
 .mx-facts dd{margin:0}
 .mx-fin{position:relative;min-height:240px}
 .mx-finsum{font-size:14px;margin-top:6px!important}
+.mx-verd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.mx-verd{grid-template-columns:minmax(0,1fr)}}
+.mx-vcol{display:grid;gap:8px;align-content:start;padding-left:12px;border-left:1px solid var(--color-border-line);min-width:0}
+.mx-vcol .mx-vscore{font-size:12px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.mx-vcol ul{margin:0;padding-left:1.1em;display:grid;gap:5px;font-size:14px;line-height:1.45}
+.mx-vhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.mx-vhead b{font-size:16px}
+.mx-avis{display:inline-block;justify-self:start;padding:4px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;border:1px solid transparent}
+.mx td .mx-avis{font-size:12px;padding:2px 8px;font-weight:500}
+.mx-avis5{background:color-mix(in srgb,var(--color-ok) 28%,var(--color-panel));color:var(--color-ok);border-color:var(--color-ok)}
+.mx-avis4{background:color-mix(in srgb,var(--color-ok) 12%,var(--color-panel));color:var(--color-ok)}
+.mx-avis3{background:var(--color-bg);color:var(--color-fg-muted);border-color:var(--color-border-line)}
+.mx-avis2{background:color-mix(in srgb,var(--color-bad) 12%,var(--color-panel));color:var(--color-bad)}
+.mx-avis1{background:color-mix(in srgb,var(--color-bad) 28%,var(--color-panel));color:var(--color-bad);border-color:var(--color-bad)}
+.mx-gauge{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--color-bad),var(--color-border-line) 50%,var(--color-ok))}
+.mx-gauge i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--color-fg);border:2px solid var(--color-panel)}
+.mx-vsyn{margin-top:14px!important;font-size:15px;line-height:1.5;background:var(--color-bg);border-radius:10px;padding:10px 14px}
+.mx-iatext{white-space:pre-wrap;line-height:1.6;font-size:15px;max-width:78ch;margin-top:6px}
+.mx-iatext.wait{color:var(--color-fg-muted)}
 .mx-lessons{display:grid;gap:var(--cds-gap-sm)}
 .mx-lesson{padding:0}
 .mx-lesson summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px var(--cds-pad-lg);cursor:pointer}
@@ -304,6 +323,22 @@
 
 <section id="fiche" hidden>
   <div class="mx-card" data-draw="f-head" data-source="valeurs"></div>
+  <div class="mx-card" id="fiche-avis">
+    <div class="mx-head"><h2>Faut-il acheter ? L'indicateur</h2><span class="mx-muted">Recalculé chaque matin avec les chiffres de cette valeur</span></div>
+    <div data-draw="f-verdict" data-source="verdicts valeurs finances top10"></div>
+    <p class="mx-muted" style="margin-top:8px">Indicateur automatique, pas un conseil personnalisé : il ne connaît ni votre situation, ni la dette ou la valorisation détaillée de l'entreprise. Pour un avis adapté à votre profil, demandez l'analyse de Claude juste en dessous.</p>
+  </div>
+  <div class="mx-card" id="fiche-ia">
+    <div class="mx-head"><h2>Analyse personnalisée par Claude</h2>
+      <div class="mx-filters">
+        <select class="dash-select" id="pi-profil" aria-label="Mon profil d'investisseur"><option value="Prudent">Profil prudent</option><option value="Équilibré">Profil équilibré</option><option value="Dynamique">Profil dynamique</option></select>
+        <select class="dash-select" id="pi-horizon" aria-label="Mon horizon"><option value="moins de 2 ans">Moins de 2 ans</option><option value="2 à 5 ans">2 à 5 ans</option><option value="plus de 5 ans">Plus de 5 ans</option></select>
+        <select class="dash-select" id="pi-pea" aria-label="PEA"><option value="oui">J'ai un PEA</option><option value="non">Pas de PEA</option></select>
+      </div>
+    </div>
+    <div data-draw="f-ia" data-source="valeurs profils finances top10 actualites titres"></div>
+    <div class="mx-ask-btns" style="margin-top:10px"><button type="button" class="mx-btn" id="ia-go">Analyser cette valeur pour moi</button><button type="button" class="mx-btn mx-btn-ghost" id="ia-stop" hidden>Arrêter</button></div>
+  </div>
   <div class="mx-two">
     <div class="mx-card" id="fiche-profil"><h2 style="margin-bottom:8px">Profil</h2><div data-draw="f-profil" data-source="profils"></div></div>
     <div class="mx-card" id="fiche-comptes"><h2 style="margin-bottom:8px">Chiffre d'affaires et résultats</h2><div class="mx-fin" data-draw="f-fin" data-source="finances"></div></div>
@@ -392,10 +427,13 @@
         <th class="n" data-field="ecart_haut52"><button type="button" data-sort="ecart_haut52">vs plus haut</button></th>
         <th class="n" data-field="ecart_mm200"><button type="button" data-sort="ecart_mm200">vs moy. 200 j</button></th>
         <th class="n" data-field="volatilite_3m"><button type="button" data-sort="volatilite_3m">Volatilité</button></th>
+        <th data-source="verdicts" data-field="ct_avis"><button type="button" data-sort="v_ct">Court terme</button></th>
+        <th data-source="verdicts" data-field="mt_avis"><button type="button" data-sort="v_mt">Moyen terme</button></th>
+        <th data-source="verdicts" data-field="lt_avis"><button type="button" data-sort="v_lt">Long terme</button></th>
       </tr></thead>
       <tbody data-draw="table"></tbody>
     </table></div>
-    <p class="mx-muted" style="margin-top:6px">Variations et écarts en %. Cliquez un titre de colonne pour trier, une ligne pour ouvrir la fiche.</p>
+    <p class="mx-muted" style="margin-top:6px">Variations et écarts en %. Les trois dernières colonnes reprennent l'indicateur d'achat de chaque fiche. Cliquez un titre de colonne pour trier, une ligne pour ouvrir la fiche.</p>
   </div>
 </section>
 
@@ -807,7 +845,8 @@ dash.draw('results', (el) => {
   if (!m.length) { el.replaceChildren(el$('div', 'mx-muted', 'Aucune valeur suivie ne correspond. Demandez à Claude de l\'ajouter.')); return; }
   el.replaceChildren(...m.map((r, i) => {
     const b = el$('button', i === hit ? 'on' : ''); b.type = 'button'; b.setAttribute('role', 'option');
-    b.append(el$('span', null, r.nom), el$('span', 'mx-num ' + tone(r.perf_1j), sgn(r.perf_1j, f2) + ' %'), el$('small', null, `${r.symbole} · ${r.type === 'Action CAC 40' ? 'CAC 40' : r.type} · ${r.secteur}`), el$('small', 'mx-num', fpx(r.cours) + ' ' + (r.devise || '')));
+    const vx = (rows('verdicts') || []).find((x) => x.symbole === r.symbole);
+    b.append(el$('span', null, r.nom), el$('span', 'mx-num ' + tone(r.perf_1j), sgn(r.perf_1j, f2) + ' %'), el$('small', null, `${r.symbole} · ${r.type === 'Action CAC 40' ? 'CAC 40' : r.type} · ${r.secteur}${vx ? ' · moyen terme : ' + vx.mt_avis.toLowerCase() : ''}`), el$('small', 'mx-num', fpx(r.cours) + ' ' + (r.devise || '')));
     b.onmousedown = (e) => e.preventDefault();
     b.onclick = () => { closeSearch(); openFiche(r.symbole); };
     return b;
@@ -1263,6 +1302,188 @@ dash.draw('f-fin', (el) => {
   el.append(leg, sum, el$('p', 'mx-muted', `Source : Wikidata (saisie collaborative). Les dernières années peuvent manquer ou différer des comptes officiels : vérifiez dans le rapport annuel.${b.annee < new Date().getUTCFullYear() - 1 ? ` Dernière année disponible : ${b.annee}.` : ''}`));
 });
 
+/* ---------- indicateur d'achat par horizon ---------- */
+const clampV = (v, a, b) => Math.max(a, Math.min(b, v));
+const AVIS = [[0.45, 'Favorable à l\'achat', 5], [0.18, 'Plutôt favorable', 4], [-0.18, 'Neutre : attendre', 3], [-0.45, 'Plutôt défavorable', 2], [-Infinity, 'Défavorable', 1]];
+const avisOf = (s) => AVIS.find(([t]) => s >= t);
+const pctF = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 1}).format(Math.abs(v))} %`;
+const rankMaker = (list, field) => { const s = list.map((v) => v[field]).filter((x) => x != null && Number.isFinite(+x)).map(Number).sort((a, b) => a - b); return (x) => { if (x == null || s.length < 2) return 0; let lo = 0, hi = s.length; while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] < x) lo = m + 1; else hi = m; } return 2 * (lo / (s.length - 1)) - 1; }; };
+const verdictCtx = (valeurs, finances, top10) => {
+  const acts = valeurs.filter((v) => String(v.type).startsWith('Action'));
+  const fin = new Map(); (finances || []).forEach((f) => { if (f.chiffre_affaires != null) { if (!fin.has(f.symbole)) fin.set(f.symbole, []); fin.get(f.symbole).push(f); } });
+  fin.forEach((l) => l.sort((a, b) => a.annee - b.annee));
+  return {map: new Map(valeurs.map((v) => [v.symbole, v])), fin, top: new Map((top10 || []).map((t) => [t.symbole, t])),
+    r1m: rankMaker(acts, 'perf_1m'), r1s: rankMaker(acts, 'perf_1s'), r3m: rankMaker(acts, 'perf_3m'), r1a: rankMaker(acts, 'perf_1a'), rvol: rankMaker(acts, 'volatilite_3m')};
+};
+const refOf = (v) => v.zone === 'France' ? '^FCHI' : v.zone === 'États-Unis' ? '^GSPC' : v.zone === 'Japon' ? '^N225' : v.zone === 'Royaume-Uni' ? '^FTSE' : v.zone === 'Allemagne' ? '^GDAXI' : '^STOXX';
+const verdictFor = (v, c) => {
+  const n = (x) => (x == null || !Number.isFinite(+x) ? null : +x);
+  const out = {ct: {s: 0, why: []}, mt: {s: 0, why: []}, lt: {s: 0, why: [], fiab: 'faible'}};
+  const p1m = n(v.perf_1m), p1s = n(v.perf_1s), p3m = n(v.perf_3m), p1a = n(v.perf_1a), mm50 = n(v.ecart_mm50), mm200 = n(v.ecart_mm200), vol = n(v.volatilite_3m), haut = n(v.ecart_haut52);
+  /* court terme : dynamique des dernières semaines */
+  let ct = 0.35 * c.r1m(p1m) + 0.2 * c.r1s(p1s) + 0.3 * clampV((mm50 ?? 0) / 8, -1, 1) - 0.15 * c.rvol(vol);
+  if (p1m != null) out.ct.why.push(`${pctF(p1m)} sur un mois et ${pctF(p1s ?? 0)} sur une semaine : ${c.r1m(p1m) > 0.3 ? 'parmi les plus dynamiques du marché' : c.r1m(p1m) < -0.3 ? 'parmi les plus faibles du marché' : 'dans la moyenne du marché'}.`);
+  if (mm50 != null) out.ct.why.push(mm50 >= 0 ? `Cours ${pctF(mm50)} au-dessus de sa moyenne 50 jours : la tendance récente est haussière.` : `Cours ${pctF(Math.abs(mm50)).replace('+', '')} sous sa moyenne 50 jours : la tendance récente est baissière.`);
+  if (mm50 != null && mm50 > 15) { ct -= 0.25; out.ct.why.push('Hausse très rapide : une pause ou un repli à court terme est fréquent après un tel écart.'); }
+  if (mm50 != null && mm50 < -15 && (p1s ?? 0) > 0) { ct += 0.1; out.ct.why.push('Forte chute récente mais rebond cette semaine : possible reprise technique, encore fragile.'); }
+  if (vol != null) out.ct.why.push(vol > 40 ? `Volatilité très élevée (${f0.format(vol)} %) : des écarts de 10 % en quelques jours sont possibles.` : vol < 20 ? `Valeur calme (volatilité ${f0.format(vol)} %).` : `Volatilité moyenne (${f0.format(vol)} %).`);
+  out.ct.s = clampV(ct, -1, 1);
+  /* moyen terme : tendance de fond et force relative */
+  const idx = c.map.get(refOf(v)); const rel = p3m != null && idx && idx.perf_3m != null ? p3m - idx.perf_3m : null;
+  let mt = 0.35 * clampV((mm200 ?? 0) / 15, -1, 1) + 0.25 * c.r3m(p3m) + 0.15 * c.r1a(p1a) + 0.25 * clampV((rel ?? 0) / 15, -1, 1);
+  if (mm200 != null) out.mt.why.push(mm200 >= 0 ? `Au-dessus de sa moyenne 200 jours (${pctF(mm200)}) : tendance de fond haussière.` : `Sous sa moyenne 200 jours (${pctF(mm200)}) : tendance de fond baissière, souvent mieux vaut attendre un retour au-dessus.`);
+  if (rel != null) out.mt.why.push(`${pctF(p3m)} sur 3 mois contre ${pctF(idx.perf_3m)} pour le ${idx.nom} : ${rel > 2 ? 'fait mieux que son marché' : rel < -2 ? 'fait moins bien que son marché' : 'au niveau de son marché'}.`);
+  if (p1a != null) out.mt.why.push(`${pctF(p1a)} sur un an.`);
+  const t = c.top.get(v.symbole);
+  if (t) { mt = 0.7 * mt + 0.3 * clampV((t.note_totale - 65) / 15, -1, 1); out.mt.why.push(`Étudiée dans le Top 10 du jour : ${f1.format(t.note_totale)}/100 (rang ${t.rang}).`); }
+  if (v.anomalies) { mt -= 0.1; out.mt.why.push('Données récentes à vérifier (variations inhabituelles).'); }
+  out.mt.s = clampV(mt, -1, 1);
+  /* long terme : qualité de l'entreprise */
+  const fl = (c.fin.get(v.symbole) || []).slice(-6);
+  if (v.type === 'ETF') {
+    out.lt.s = clampV(0.3 + 0.3 * clampV((p1a ?? 0) / 30, -1, 1), -1, 1); out.lt.fiab = 'moyenne';
+    out.lt.why.push('Fonds diversifié : le risque propre à une entreprise disparaît, il reste celui du marché.', 'Sur 10 ans et plus, les grands indices d\'actions ont historiquement progressé, avec de fortes baisses en chemin.');
+  } else if (fl.length >= 3) {
+    const a = fl[0], b = fl[fl.length - 1], yrs = b.annee - a.annee;
+    const g = yrs > 0 && a.chiffre_affaires > 0 && b.chiffre_affaires > 0 ? (Math.pow(b.chiffre_affaires / a.chiffre_affaires, 1 / yrs) - 1) * 100 : 0;
+    const marge = b.resultat_net != null && b.chiffre_affaires ? b.resultat_net / b.chiffre_affaires * 100 : null;
+    let ups = 0; for (let i = 1; i < fl.length; i++) if (fl[i].chiffre_affaires > fl[i - 1].chiffre_affaires) ups++;
+    const reg = (ups / (fl.length - 1)) * 2 - 1;
+    const qual = clampV((g - 4) / 8, -1, 1) * 0.35 + (marge == null ? 0 : clampV((marge - 8) / 12, -1, 1) * 0.25) + reg * 0.15;
+    let lt = qual + 0.15 * clampV((p1a ?? 0) / 30, -1, 1);
+    out.lt.why.push(`Chiffre d'affaires ${pctF(g)} par an en moyenne de ${a.annee} à ${b.annee}, en hausse ${ups} année${ups > 1 ? 's' : ''} sur ${fl.length - 1}.`);
+    if (marge != null) out.lt.why.push(marge < 0 ? `En perte en ${b.annee} (${pctF(marge)} des ventes).` : `Garde ${f1.format(marge)} % de ses ventes en bénéfice net (${b.annee}) : ${marge > 15 ? 'très rentable' : marge > 6 ? 'rentabilité correcte' : 'rentabilité faible'}.`);
+    if (haut != null && haut < -20 && qual > 0.1) { lt += 0.1; out.lt.why.push(`Entreprise rentable et en croissance, mais cours ${pctF(Math.abs(haut)).replace('+', '')} sous son plus haut d'un an : point d'entrée potentiellement intéressant pour un investisseur patient.`); }
+    if (t) { lt = 0.6 * lt + 0.4 * ((t.note_croissance - 5) / 5 + (t.note_strategie - 5) / 5 + (t.note_valorisation - 5) / 5) / 3; out.lt.why.push(`Analyse du Top 10 : croissance ${f1.format(t.note_croissance)}/10, stratégie ${f1.format(t.note_strategie)}/10, valorisation ${f1.format(t.note_valorisation)}/10.`); }
+    out.lt.fiab = b.annee >= new Date().getUTCFullYear() - 2 ? 'moyenne' : 'faible';
+    if (out.lt.fiab === 'faible') { lt *= 0.6; out.lt.why.push(`Derniers comptes disponibles : ${b.annee}, donc anciens : l'avis de long terme est moins sûr.`); }
+    if (p1a != null && p1a < -30) { lt -= 0.3 + clampV((Math.abs(p1a) - 30) / 60, 0, 0.4); out.lt.why.push(`Chute de ${pctF(Math.abs(p1a)).replace('+', '')} en un an : la situation a pu se dégrader depuis les derniers comptes disponibles.`); }
+    out.lt.s = clampV(lt, -1, 1);
+  } else {
+    out.lt.s = clampV(0.4 * clampV((p1a ?? 0) / 30, -1, 1) - 0.2 * c.rvol(vol), -1, 1);
+    out.lt.why.push('Comptes annuels non disponibles ici : indicateur fondé seulement sur l\'évolution du cours, à compléter avec le rapport annuel.');
+    if (t) { out.lt.s = clampV(0.5 * out.lt.s + 0.5 * ((t.note_croissance - 5) / 5 + (t.note_strategie - 5) / 5) / 2, -1, 1); out.lt.why.push(`Analyse du Top 10 : croissance ${f1.format(t.note_croissance)}/10, stratégie ${f1.format(t.note_strategie)}/10.`); out.lt.fiab = 'moyenne'; }
+  }
+  if (vol != null && vol > 45) { out.lt.s = clampV(out.lt.s - 0.1, -1, 1); out.lt.why.push('Titre très agité : à réserver à une petite part d\'un portefeuille diversifié.'); }
+  return out;
+};
+dash.calc('verdicts', {
+  title: 'Indicateur d\'achat par horizon',
+  description: 'Score de -100 à +100 et avis pour le court terme (dynamique récente, moyenne 50 jours, volatilité), le moyen terme (moyenne 200 jours, 3 mois et 1 an, comparaison avec l\'indice, Top 10) et le long terme (croissance et rentabilité de l\'entreprise, Top 10), pour chaque action et ETF.',
+  inputs: ['valeurs', 'finances', 'top10'],
+  fn: (valeurs, finances, top10) => {
+    const ctx = verdictCtx(valeurs, finances, top10);
+    return valeurs.filter((v) => String(v.type).startsWith('Action') || v.type === 'ETF').map((v) => {
+      const o = verdictFor(v, ctx);
+      const row = {symbole: v.symbole};
+      [['ct', o.ct], ['mt', o.mt], ['lt', o.lt]].forEach(([k, x]) => { row[k] = Math.round(x.s * 100); row[k + '_avis'] = avisOf(x.s)[1]; });
+      row.lt_fiabilite = o.lt.fiab;
+      return row;
+    });
+  }
+});
+const verdictNow = (sym) => { const V = rows('valeurs'); if (!V) return null; const v = V.find((x) => x.symbole === sym); if (!v || !(isAction(v) || v.type === 'ETF')) return null; return verdictFor(v, verdictCtx(V, rows('finances') || [], rows('top10') || [])); };
+const badge = (s, short) => { const a = avisOf(s); const b = el$('span', 'mx-avis mx-avis' + a[2], short ? a[1].replace(' à l\'achat', '').replace('Neutre : attendre', 'Attendre') : a[1]); return b; };
+const synthese = (o) => {
+  const k = (x) => avisOf(x.s)[2];
+  const c = k(o.ct), m = k(o.mt), l = k(o.lt);
+  if (l >= 4 && m >= 4 && c >= 4) return 'Les trois horizons sont favorables : entreprise solide, en tendance. Achat envisageable, de préférence en plusieurs fois car la hausse est déjà engagée.';
+  if (l >= 4 && (c <= 2 || m <= 2)) return 'Bonne entreprise sur le long terme, mais le cours est en phase de faiblesse : plutôt attendre une stabilisation, ou acheter progressivement si votre horizon est long.';
+  if (l <= 2 && c >= 4) return 'Le cours monte, mais les fondamentaux sont fragiles : mouvement à court terme plutôt que placement de long terme. Prudence.';
+  if (l <= 2 && m <= 2) return 'Les signaux sont défavorables sur la durée : mieux vaut éviter pour l\'instant ou comprendre précisément ce qui pourrait redresser la situation.';
+  if (l >= 4) return 'Profil de long terme intéressant, sans signal fort à court terme : convient à un achat progressif pour qui peut attendre plusieurs années.';
+  return 'Pas de signal net : aucune urgence à acheter. Comparez avec d\'autres valeurs du même secteur avant de décider.';
+};
+dash.draw('f-verdict', (el) => {
+  const d = dash.data('verdicts');
+  if (d.status === 'loading') { el.replaceChildren(el$('p', 'mx-muted', 'Calcul en cours…')); return; }
+  const r = bySym().get(curSym());
+  if (!r) { el.replaceChildren(); return; }
+  if (!(isAction(r) || r.type === 'ETF')) { el.replaceChildren(el$('p', 'mx-muted', r.type === 'Indice' ? 'Un indice ne s\'achète pas directement : on passe par un ETF qui le réplique (voir les ETF dans « Toutes les valeurs »).' : 'Pas d\'indicateur d\'achat pour une matière première, un taux ou une devise.')); return; }
+  const o = verdictNow(r.symbole); if (!o) { el.replaceChildren(); return; }
+  const grid = el$('div', 'mx-verd');
+  [['ct', 'Court terme', '1 à 3 mois'], ['mt', 'Moyen terme', '6 à 12 mois'], ['lt', 'Long terme', '3 ans et plus']].forEach(([k, lab, h]) => {
+    const x = o[k]; const col = el$('div', 'mx-vcol');
+    const head = el$('div', 'mx-vhead'); head.append(el$('b', null, lab), el$('span', 'mx-muted', h)); col.append(head);
+    const bd = badge(x.s); bd.dataset.source = 'verdicts'; bd.dataset.field = k + '_avis'; bd.dataset.where = 'symbole=' + encodeURIComponent(r.symbole); col.append(bd);
+    const gauge = el$('div', 'mx-gauge'); const dot = el$('i'); dot.style.left = ((x.s + 1) / 2 * 100) + '%'; gauge.append(dot); col.append(gauge);
+    const sc = el$('div', 'mx-vscore'); const sv = el$('span', null, `${x.s > 0 ? '+' : x.s < 0 ? '−' : ''}${Math.abs(Math.round(x.s * 100))}`); sv.dataset.source = 'verdicts'; sv.dataset.field = k; sv.dataset.where = 'symbole=' + encodeURIComponent(r.symbole);
+    sc.append('Score ', sv, ' sur une échelle de −100 à +100' + (k === 'lt' ? ` · fiabilité ${x.fiab}` : '')); col.append(sc);
+    const ul = el$('ul'); x.why.forEach((w) => ul.append(el$('li', null, w))); col.append(ul);
+    grid.append(col);
+  });
+  el.replaceChildren(grid, el$('p', 'mx-vsyn', synthese(o)));
+});
+
+/* analyse personnalisée par Claude */
+let profilInv = {profil: 'Équilibré', horizon: '2 à 5 ans', pea: 'oui'};
+try { const raw = localStorage.getItem('mx-profil-inv'); if (raw) profilInv = {...profilInv, ...JSON.parse(raw)}; } catch (_) {}
+const profStore = userDoc('profil_investisseur', (data) => { if (data && data.profil) { profilInv = {...profilInv, ...data}; applyProfil(); } });
+const applyProfil = () => { [['#pi-profil', 'profil'], ['#pi-horizon', 'horizon'], ['#pi-pea', 'pea']].forEach(([sel, k]) => document.querySelectorAll(sel).forEach((s) => { s.value = profilInv[k]; })); };
+applyProfil();
+document.querySelectorAll('#pi-profil, #pi-horizon, #pi-pea').forEach((s) => s.addEventListener('change', () => {
+  profilInv = {profil: document.querySelector('#pi-profil').value, horizon: document.querySelector('#pi-horizon').value, pea: document.querySelector('#pi-pea').value};
+  try { localStorage.setItem('mx-profil-inv', JSON.stringify(profilInv)); } catch (_) {} profStore.save(profilInv);
+}));
+let iaBusy = false, iaCtrl = null, iaText = {};
+const IAKEY = 'mx-analyses-v1';
+try { const raw = localStorage.getItem(IAKEY); if (raw) iaText = JSON.parse(raw) || {}; } catch (_) {}
+const iaPrompt = (r) => {
+  const o = verdictNow(r.symbole); const pr = (rows('profils') || []).find((x) => x.symbole === r.symbole);
+  const fin = (rows('finances') || []).filter((x) => x.symbole === r.symbole).sort((a, b) => a.annee - b.annee).slice(-6);
+  const t = (rows('top10') || []).find((x) => x.symbole === r.symbole);
+  const act = (rows('actualites') || []).filter((n) => String(n.concerne || '').split(',').includes(r.symbole)).slice(0, 4);
+  const tit = (rows('titres') || []).filter((n) => n.symbole === r.symbole).slice(0, 5);
+  const idx = bySym().get(refOf(r));
+  const peers = (rows('valeurs') || []).filter((x) => isAction(x) && x.secteur === r.secteur && x.symbole !== r.symbole && x.perf_1a != null);
+  const peerAvg = peers.length ? peers.reduce((a, x) => a + x.perf_1a, 0) / peers.length : null;
+  const L = [];
+  L.push(`Tu es l'analyste d'un tableau de bord boursier. Rédige en français une analyse PERSONNALISÉE de l'action ${r.nom} (${r.symbole}) pour cet utilisateur : profil ${profilInv.profil}, horizon ${profilInv.horizon}, ${profilInv.pea === 'oui' ? 'il investit via un PEA' : 'il n\'a pas de PEA (compte-titres)'}. Il débute en analyse financière.`);
+  L.push('Règles : appuie-toi uniquement sur les données ci-dessous et cite les chiffres ; si une information manque (valorisation, dette, objectifs d\'analystes), dis-le. Pas de promesse de gain. Texte simple, sans markdown ni gras ; titres de rubrique en majuscules suivis de deux-points ; tirets pour les listes. 350 mots maximum.');
+  L.push('Rubriques, dans cet ordre : EN BREF (2 phrases), POINTS FORTS (3 tirets), POINTS FAIBLES (3 tirets), COURT TERME / MOYEN TERME / LONG TERME (pour chacun : un verdict parmi « Favorable », « Neutre » ou « Défavorable » puis une ou deux phrases de justification), POUR TOI (3 phrases adaptées à son profil, son horizon et au PEA : faut-il acheter, combien au maximum dans un portefeuille diversifié, en une fois ou en plusieurs), À SURVEILLER (3 tirets).');
+  L.push(`\nDONNÉES DE MARCHÉ (${r.date}) : cours ${r.cours} ${r.devise} ; veille ${r.perf_1j} % ; 1 semaine ${r.perf_1s} % ; 1 mois ${r.perf_1m} % ; 3 mois ${r.perf_3m} % ; depuis janvier ${r.perf_ytd} % ; 1 an ${r.perf_1a} % ; écart au plus haut d'un an ${r.ecart_haut52} % ; écart moyenne 50 jours ${r.ecart_mm50} % ; écart moyenne 200 jours ${r.ecart_mm200} % ; volatilité 3 mois ${r.volatilite_3m} %.${r.anomalies ? ' Données suspectes : ' + r.anomalies : ''}`);
+  if (idx) L.push(`Indice de référence ${idx.nom} : 3 mois ${idx.perf_3m} %, 1 an ${idx.perf_1a} %.${peerAvg != null ? ` Moyenne des ${peers.length} autres valeurs du secteur ${r.secteur} sur 1 an : ${peerAvg.toFixed(1)} %.` : ''}`);
+  L.push(`Éligible au PEA : ${['France', 'Allemagne', 'Pays-Bas', 'Espagne', 'Italie', 'Belgique', 'Finlande', 'Danemark', 'Norvège', 'Luxembourg', 'Irlande', 'Portugal', 'Autriche', 'Suède'].includes(r.zone) || (r.type === 'ETF' && /\.PA$/.test(r.symbole)) ? 'oui' : 'non'} (zone ${r.zone}).`);
+  if (o) L.push(`INDICATEUR CALCULÉ (de -100 à +100) : court terme ${Math.round(o.ct.s * 100)} (${avisOf(o.ct.s)[1]}) ; moyen terme ${Math.round(o.mt.s * 100)} (${avisOf(o.mt.s)[1]}) ; long terme ${Math.round(o.lt.s * 100)} (${avisOf(o.lt.s)[1]}, fiabilité ${o.lt.fiab}). Raisons : ${[...o.ct.why, ...o.mt.why, ...o.lt.why].join(' ')}`);
+  if (pr) L.push(`PROFIL : ${pr.description} Création ${pr.creation || 'n.d.'}, siège ${pr.siege || 'n.d.'}, activité ${pr.activite || 'n.d.'}, effectifs ${pr.effectifs || 'n.d.'}.`);
+  if (fin.length) L.push('COMPTES (millions de ' + fin[0].devise + ', source Wikidata, peuvent dater) : ' + fin.map((x) => `${x.annee} : chiffre d'affaires ${x.chiffre_affaires ?? 'n.d.'}, résultat opérationnel ${x.resultat_operationnel ?? 'n.d.'}, résultat net ${x.resultat_net ?? 'n.d.'}`).join(' ; '));
+  if (t) L.push(`ANALYSE DU TOP 10 (${t.date}) : ${t.note_totale}/100, rang ${t.rang}. ${t.these} À venir : ${t.catalyseurs} Risques : ${t.risques}`);
+  act.forEach((n) => L.push(`ACTUALITÉ ${n.date} : ${n.titre}. ${n.resume} Influence : ${n.influence}`));
+  tit.forEach((n) => L.push(`TITRE DE PRESSE ${String(n.date).slice(0, 10)} : ${n.titre_fr || n.titre}`));
+  return L.join('\n');
+};
+dash.draw('f-ia', (el) => {
+  const r = bySym().get(curSym());
+  if (!r || !(isAction(r) || r.type === 'ETF')) { el.replaceChildren(el$('p', 'mx-muted', 'L\'analyse personnalisée concerne les actions et les ETF.')); return; }
+  const saved = iaText[r.symbole];
+  const out = [];
+  if (saved && saved.text) {
+    const box = el$('div', 'mx-iatext' + (saved.wait ? ' wait' : ''), saved.text);
+    out.push(el$('p', 'mx-muted', saved.wait ? 'Claude rédige l\'analyse…' : `Analyse du ${saved.date}${saved.profil ? ` pour un profil ${saved.profil}, horizon ${saved.horizon}, ${saved.pea === 'oui' ? 'avec PEA' : 'sans PEA'}` : ''}.`), box);
+  } else out.push(el$('p', 'mx-muted', `Claude rédige une analyse de ${r.nom} à partir de toutes les données du tableau de bord (cours, indicateur, comptes, profil, actualités, Top 10) et de votre profil. Elle utilise votre compte Claude ; la page vous demande votre accord la première fois.`));
+  if (saved && saved.err) out.push(el$('p', 'mx-down', saved.err));
+  el.replaceChildren(...out);
+});
+const runIA = async () => {
+  const r = bySym().get(curSym()); if (!r || iaBusy) return;
+  if (!sampleFn) { iaText[r.symbole] = {text: '', err: 'L\'analyse rédigée n\'est pas disponible dans cet affichage (ouvrez le tableau de bord sur claude.ai). L\'indicateur calculé ci-dessus reste valable.'}; dash.draw('f-ia'); return; }
+  iaBusy = true; setHidden('#ia-stop', false); document.querySelectorAll('#ia-go').forEach((b) => { b.disabled = true; });
+  iaText[r.symbole] = {text: 'Claude réfléchit…', wait: true}; dash.draw('f-ia');
+  iaCtrl = new AbortController();
+  let raf2 = 0;
+  try {
+    const res = await sampleFn(iaPrompt(r), {signal: iaCtrl.signal, cache: false, modelTier: 'default', onText: ({text}) => { iaText[r.symbole] = {text, wait: true}; if (!raf2) raf2 = requestAnimationFrame(() => { raf2 = 0; dash.draw('f-ia'); }); }});
+    iaText[r.symbole] = {text: res.text, date: jour(new Date()), ...profilInv};
+    try { localStorage.setItem(IAKEY, JSON.stringify(iaText)); } catch (_) {}
+  } catch (e) {
+    const code = e && e.code;
+    iaText[r.symbole] = {text: e && e.text ? e.text : '', err: code === 'cancelled' ? 'Analyse arrêtée.' : code === 'not_granted' ? 'Vous n\'avez pas autorisé la page à interroger Claude. Rechargez la page pour qu\'elle vous le redemande.' : code === 'rate_limited' ? 'Trop de demandes d\'affilée : réessayez dans un moment.' : 'Claude n\'a pas pu répondre (' + (code || 'erreur') + ').'};
+  }
+  iaBusy = false; iaCtrl = null; setHidden('#ia-stop', true); document.querySelectorAll('#ia-go').forEach((b) => { b.disabled = false; }); dash.draw('f-ia');
+};
+document.querySelectorAll('#ia-go').forEach((b) => b.addEventListener('click', runIA));
+document.querySelectorAll('#ia-stop').forEach((b) => b.addEventListener('click', () => { if (iaCtrl) iaCtrl.abort(); }));
+
 /* ---------- toutes les valeurs ---------- */
 dash.draw('l-secteurs', (sel) => {
   const l = rows('valeurs') || []; const cur = sel.value;
@@ -1274,13 +1495,16 @@ dash.draw('table', (tb) => {
   const d = dash.data('valeurs');
   if (d.status !== 'ok') { tb.replaceChildren(); return; }
   let z = '', sec = ''; document.querySelectorAll('#l-zone').forEach((s) => { z = s.value; }); document.querySelectorAll('#l-secteur').forEach((s) => { sec = s.value; });
-  const l = d.data.filter((r) => (z ? zoneOf(r) === z : isAction(r)) && (!sec || r.secteur === sec));
+  const vm = new Map((rows('verdicts') || []).map((x) => [x.symbole, x]));
+  const l = d.data.filter((r) => (z ? zoneOf(r) === z : isAction(r)) && (!sec || r.secteur === sec)).map((r) => { const x = vm.get(r.symbole); return {...r, v_ct: x ? x.ct : null, v_mt: x ? x.mt : null, v_lt: x ? x.lt : null}; });
   l.sort((a, b) => { const A = a[sortKey], B = b[sortKey]; if (A == null) return 1; if (B == null) return -1; return typeof A === 'string' ? sortDir * A.localeCompare(B, 'fr') : sortDir * (A - B); });
   tb.replaceChildren(...l.map((r) => {
     const tr = el$('tr'); tr.dataset.key = encodeURIComponent(r.symbole); tr.tabIndex = 0; tr.onclick = () => openFiche(r.symbole); tr.onkeydown = (e) => { if (e.key === 'Enter') openFiche(r.symbole); };
     tr.append(el$('td', null, r.nom), el$('td', null, r.secteur), el$('td', 'n', fpx(r.cours)), el$('td', null, r.devise));
     ['perf_1j', 'perf_1s', 'perf_1m', 'perf_3m', 'perf_ytd', 'perf_1a', 'ecart_haut52', 'ecart_mm200'].forEach((k) => tr.append(el$('td', 'n ' + tone(r[k]), sgn(r[k], f2))));
-    tr.append(el$('td', 'n', r.volatilite_3m == null ? '—' : f1.format(r.volatilite_3m))); return tr;
+    tr.append(el$('td', 'n', r.volatilite_3m == null ? '—' : f1.format(r.volatilite_3m)));
+    ['v_ct', 'v_mt', 'v_lt'].forEach((k) => { const td = el$('td'); if (r[k] != null) { const b = badge(r[k] / 100, true); b.title = `Score ${r[k]}`; td.append(b); } else td.textContent = '—'; tr.append(td); });
+    return tr;
   }));
 });
 document.querySelectorAll('#l-zone, #l-secteur').forEach((s) => s.addEventListener('change', () => dash.draw('table')));

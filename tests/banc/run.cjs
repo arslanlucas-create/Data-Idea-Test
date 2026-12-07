@@ -16,6 +16,7 @@ await session('desktop', {viewport: {width: 1360, height: 900}, deviceScaleFacto
   for (const t of tabs) { await page.click(`#onglets button[data-tab="${t}"]`); await page.waitForTimeout(500); await page.screenshot({path: `${out}/d-${t}.png`, fullPage: true}); }
   await page.click('#onglets button[data-tab="top10"]'); await page.check('#t10-pea'); await page.waitForTimeout(300); await page.screenshot({path: `${out}/d-top10-pea.png`, fullPage: true}); await page.uncheck('#t10-pea');
   await page.click('#onglets button[data-tab="fiche"]'); await page.waitForTimeout(400); await page.locator('#fiche-profil').screenshot({path: `${out}/d-profil.png`}); await page.locator('#fiche-comptes').screenshot({path: `${out}/d-comptes.png`});
+  await page.locator('#fiche-avis').screenshot({path: `${out}/d-avis.png`}); await page.click('#ia-go'); await page.waitForTimeout(300); await page.locator('#fiche-ia').screenshot({path: `${out}/d-ia.png`});
   // recherche
   await page.fill('#recherche', 'total'); await page.waitForTimeout(200); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
   await page.screenshot({path: `${out}/d-recherche-total.png`}); await page.locator('#fiche-comptes').screenshot({path: `${out}/d-comptes-total.png`});
@@ -35,6 +36,7 @@ await session('desktop', {viewport: {width: 1360, height: 900}, deviceScaleFacto
   await page.fill('#sim-montant', '5000'); await page.waitForTimeout(300);
   await page.locator('#fiche-simulateur').screenshot({path: `${out}/d-simulateur.png`}); await page.locator('#fiche-alerte').screenshot({path: `${out}/d-alerte.png`});
   await page.locator('#point-du-jour').screenshot({path: `${out}/d-pdj.png`});
+  await page.click('#onglets button[data-tab="liste"]'); await page.click('#liste th button[data-sort="v_mt"]'); await page.waitForTimeout(300); await page.locator('#liste .mx-card').screenshot({path: `${out}/d-liste-mt.png`});
   // portefeuille
   await page.click('#onglets button[data-tab="portefeuille"]'); await page.waitForTimeout(300);
   await page.fill('#pf-q', 'apple'); await page.waitForTimeout(200); await page.click('#pf-res button'); await page.fill('#pf-montant', '2000'); await page.fill('#pf-raison', 'Test'); await page.click('#pf-form button[type=submit]'); await page.waitForTimeout(300);
